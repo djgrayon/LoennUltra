@@ -658,6 +658,17 @@ local function getPathTreeItems(materials, currentTool, currentLayer, favoritesL
             return #lhsSegments < #rhsSegments
         end
 
+        -- Flat lists (entities, triggers) only show displayName, so sorting by the internal id
+        -- interleaves names that look related in the list.
+        if options.flat then
+            local lhsText = tostring(lhs.displayName or lhs.name)
+            local rhsText = tostring(rhs.displayName or rhs.name)
+
+            if lhsText ~= rhsText then
+                return lhsText < rhsText
+            end
+        end
+
         return lhs.name < rhs.name
     end)
 
