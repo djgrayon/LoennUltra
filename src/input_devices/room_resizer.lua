@@ -24,6 +24,11 @@ local madeChanges
 local itemBeforeMove
 local targetType
 local previousCursor
+-- Locked target of the active resize drag. The selection can change mid-drag
+-- (the handle can sit on top of a neighbouring room), so the drag must keep
+-- operating on the item that was selected when the button went down.
+local draggingItem
+local draggingItemType
 
 local triangleColor = colors.resizeTriangleColor
 local triangleWarningColor = colors.resizeBelowRecommendedTriangleColor
@@ -196,9 +201,14 @@ function roomResizer.mousepressed(x, y, button, istouch, presses)
     if button == actionButton and (itemType == "room" or itemType == "filler") then
         if draggingPreview then
             dragging = draggingPreview
+            draggingItem = item
+            draggingItemType = itemType
             madeChanges = false
             itemBeforeMove = utils.deepcopy(item)
             targetType = itemType
+            -- Consume: without this the tool handler later in the device chain
+            -- still runs and switches the selection to the overlapping room.
+            return true
         end
     end
 end
@@ -211,21 +221,34 @@ function roomResizer.mousereleased(x, y, button, istouch, presses)
 
     if madeChanges then
         local item, itemType = loadedState.getSelectedItem()
-        local itemAfterMove = utils.deepcopy(item)
 
-        if itemType == "room" then
-            local snapshot = snapshotUtils.roomSnapshot(item, "Room resize", itemBeforeMove, itemAfterMove)
+        if draggingItem then
+            item = draggingItem
+            itemType = draggingItemType
+        end
 
-            history.addSnapshot(snapshot)
+        -- Never build a snapshot from two different items: doing so makes undo
+        -- write one room's data into another room (rooms "disappear"/duplicate).
+        if item and itemBeforeMove and item.name == itemBeforeMove.name then
+            local itemAfterMove = utils.deepcopy(item)
 
-        elseif itemType == "filler" then
-            local snapshot = snapshotUtils.fillerSnapshot(item, "Filler resize", itemBeforeMove, itemAfterMove)
+            if itemType == "room" then
+                local snapshot = snapshotUtils.roomSnapshot(item, "Room resize", itemBeforeMove, itemAfterMove)
 
-            history.addSnapshot(snapshot)
+                history.addSnapshot(snapshot)
+
+            elseif itemType == "filler" then
+                local snapshot = snapshotUtils.fillerSnapshot(item, "Filler resize", itemBeforeMove, itemAfterMove)
+
+                history.addSnapshot(snapshot)
+            end
         end
 
         madeChanges = false
     end
+
+    draggingItem = nil
+    draggingItemType = nil
 
     updateCursor()
 
@@ -234,6 +257,11 @@ end
 
 function roomResizer.mousemoved(x, y, dx, dy, istouch)
     local item, itemType = loadedState.getSelectedItem()
+
+    if dragging and draggingItem then
+        item = draggingItem
+        itemType = draggingItemType
+    end
 
     if itemType == "room" or itemType == "filler" then
         local itemStruct = getItemStruct(itemType)
