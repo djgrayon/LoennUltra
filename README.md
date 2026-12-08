@@ -1,8 +1,6 @@
-[English](README.en.md) | **中文**
+# Clöver
 
-# Loenn Ultra
-
-Loenn Ultra 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartographers/Loenn) 的一个分支，fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支（v1.1.10）。保留原版全部功能，在此基础上改善中文支持、macOS Apple Silicon 支持、素材面板的信息展示、大图性能与插件兼容性。
+Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartographers/Loenn) 的一个分支，fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支（v1.1.10）。保留原版全部功能，在此基础上改善中文支持、macOS Apple Silicon 支持、素材面板的信息展示、大图性能与插件兼容性。
 
 - 仓库：<https://github.com/djgrayon/LoennUltra>
 - 下载：<https://github.com/djgrayon/LoennUltra/releases>
