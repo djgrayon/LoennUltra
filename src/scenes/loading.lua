@@ -8,7 +8,7 @@ local startupProgress = require("startup_progress")
 local liquidFill = require("ui.widgets.liquid_fill")
 local loadingTips = require("assets.loading.tips")
 
-local languageTipShown = false
+local firstTipShown = false
 
 local loadingScene = {}
 
@@ -274,11 +274,12 @@ function loadingScene:resetTips()
 
     if #loadingTips.tips > 0 then
         local index = love.math.random(#loadingTips.tips)
-        local configs = require("configs")
 
-        if not languageTipShown and configs.general and configs.general.language ~= "zh_cn" then
+        -- The first tip is a fixed announcement (currently the rename notice) and must
+        -- show once regardless of the interface language.
+        if not firstTipShown then
             index = 1
-            languageTipShown = true
+            firstTipShown = true
         end
 
         self.tipState.index = index
