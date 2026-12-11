@@ -848,6 +848,11 @@ function tool.draw()
 
     elseif placementDrag then
         drawRoomPlacementPreview()
+
+    else
+        -- Keep the selection overlay visible while the tool is idle. Without this the
+        -- rooms stay unhighlighted after a box selection until the next drag starts.
+        drawSelectionRectangles()
     end
 end
 
