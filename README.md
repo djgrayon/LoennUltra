@@ -1,5 +1,7 @@
 # Clöver
 
+99% of Clöver's improvements over vanilla Loenn were vibecoded. If you made a map with this editor, please tick the "AI used" field as ***Major*** when uploading to GameBanana :)
+
 Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartographers/Loenn) 的一个分支，fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支（v1.1.10）。保留原版全部功能，在此基础上改善中文支持、macOS Apple Silicon 支持、素材面板的信息展示、大图性能与插件兼容性。
 
 > 原名 **Loenn Ultra**，v1.1.20 起更名为 Clöver。v1.1.20 之前的下载包文件名前缀为 `LoennUltra-`，v1.1.20 起改为 `Clover-`。
