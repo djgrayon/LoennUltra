@@ -214,13 +214,23 @@ function mapcoder.encodeTable(writer, data, lookup)
 
     local children = data.__children or {}
 
-    for attr, value in pairs(data) do
-        if attr ~= "__children" and attr ~= "__name" then
-            table.insert(attributes, attr)
-            table.insert(attributes, value)
+    -- Attribute order must not depend on pairs() over string keys, so sort the
+    -- keys before writing: otherwise identical maps encode to different bytes.
+    local attributeNames = {}
 
-            attributeCount += 1
+    for attr in pairs(data) do
+        if attr ~= "__children" and attr ~= "__name" then
+            table.insert(attributeNames, attr)
         end
+    end
+
+    table.sort(attributeNames)
+
+    for _, attr in ipairs(attributeNames) do
+        table.insert(attributes, attr)
+        table.insert(attributes, data[attr])
+
+        attributeCount += 1
     end
 
     writer:writeShort(index - 1)
@@ -265,6 +275,10 @@ function mapcoder.encodeFile(path, data, header)
     for s, c in pairs(stringsSeen) do
         table.insert(lookupStrings, s)
     end
+
+    -- pairs() over string keys is hash-ordered and not stable across processes,
+    -- so sort the lookup table to make the encoded bytes deterministic.
+    table.sort(lookupStrings)
 
     writer:writeString(header)
     writer:writeString(data._package or "")

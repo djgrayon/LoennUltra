@@ -42,13 +42,26 @@ local function binfileify(name, data)
         __children = {}
     }
 
+    -- Child order must not depend on pairs() over string keys, so sort the keys
+    -- before recursing: otherwise identical maps encode to different bytes.
     for k, v in pairs(data) do
-        if type(v) == "table" then
-            table.insert(res.__children, binfileify(k, v))
-
-        else
+        if type(v) ~= "table" then
             res[k] = v
         end
+    end
+
+    local childNames = {}
+
+    for k, v in pairs(data) do
+        if type(v) == "table" then
+            table.insert(childNames, k)
+        end
+    end
+
+    table.sort(childNames)
+
+    for _, k in ipairs(childNames) do
+        table.insert(res.__children, binfileify(k, data[k]))
     end
 
     if #res.__children == 0 then
@@ -111,10 +124,18 @@ end
 function sideStruct.encode(side)
     local res = mapStruct.encode(side.map)
 
-    for k, v in pairs(side) do
+    local extraNames = {}
+
+    for k in pairs(side) do
         if not encoderBlacklist[k] then
-            table.insert(res.__children, binfileify(k, v))
+            table.insert(extraNames, k)
         end
+    end
+
+    table.sort(extraNames)
+
+    for _, k in ipairs(extraNames) do
+        table.insert(res.__children, binfileify(k, side[k]))
     end
 
     return res
@@ -125,10 +146,18 @@ function sideStruct.encodeTaskable(side, tasksTarget)
         function(task)
             local mapResult = mapStruct.encode(side.map)
 
-            for k, v in pairs(side) do
+            local extraNames = {}
+
+            for k in pairs(side) do
                 if not encoderBlacklist[k] then
-                    table.insert(mapResult.__children, binfileify(k, v))
+                    table.insert(extraNames, k)
                 end
+            end
+
+            table.sort(extraNames)
+
+            for _, k in ipairs(extraNames) do
+                table.insert(mapResult.__children, binfileify(k, side[k]))
             end
 
             tasks.update(mapResult)

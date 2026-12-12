@@ -228,8 +228,18 @@ function roomStruct.encode(room)
     res.cameraOffsetX = room.cameraOffsetX
     res.cameraOffsetY = room.cameraOffsetY
 
-    for raw, meta in pairs(structTilesNames) do
-        local key, struct = unpack(meta)
+    -- Node order must not depend on pairs() over string keys, so sort the layer
+    -- names before writing: otherwise identical rooms encode to different bytes.
+    local tileNames = {}
+
+    for raw in pairs(structTilesNames) do
+        table.insert(tileNames, raw)
+    end
+
+    table.sort(tileNames)
+
+    for _, raw in ipairs(tileNames) do
+        local key, struct = unpack(structTilesNames[raw])
 
         if room[key] then
             local encoded = struct.encode(room[key])
@@ -240,8 +250,16 @@ function roomStruct.encode(room)
         end
     end
 
-    for raw, meta in pairs(structMutlipleNames) do
-        local key, struct = unpack(meta)
+    local multipleNames = {}
+
+    for raw in pairs(structMutlipleNames) do
+        table.insert(multipleNames, raw)
+    end
+
+    table.sort(multipleNames)
+
+    for _, raw in ipairs(multipleNames) do
+        local key, struct = unpack(structMutlipleNames[raw])
 
         if #room[key] > 0 then
             local children = {}
