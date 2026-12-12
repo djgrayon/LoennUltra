@@ -4,6 +4,41 @@ local tilesStruct = require("structs.tiles")
 local objectTilesStruct = require("structs.object_tiles")
 local decalStruct = require("structs.decal")
 
+---@class Room
+---@field _type string
+---@field name string
+---@field x integer
+---@field y integer
+---@field width integer
+---@field height integer
+---@field musicLayer1 boolean
+---@field musicLayer2 boolean
+---@field musicLayer3 boolean
+---@field musicLayer4 boolean
+---@field musicProgress string
+---@field ambienceProgress string
+---@field dark boolean
+---@field space boolean
+---@field underwater boolean
+---@field whisper boolean
+---@field disableDownTransition boolean
+---@field delayAlternativeMusicFade boolean
+---@field music string
+---@field musicAlternative string
+---@field ambience string
+---@field windPattern string
+---@field color integer
+---@field cameraOffsetX integer
+---@field cameraOffsetY integer
+---@field tilesFg Tiles|nil
+---@field tilesBg Tiles|nil
+---@field sceneryObj Tiles|nil
+---@field sceneryFg Tiles|nil
+---@field sceneryBg Tiles|nil
+---@field decalsFg table
+---@field decalsBg table
+---@field entities table
+---@field triggers table
 local roomStruct = {}
 
 local structTilesNames = {
@@ -24,6 +59,8 @@ local structMutlipleNames = {
 roomStruct.recommendedMinimumWidth = 320
 roomStruct.recommendedMinimumHeight = 184
 
+---@param data table
+---@return Room
 function roomStruct.decode(data)
     local room = {
         _type = "room"
@@ -116,6 +153,10 @@ end
 -- Resize a room from a given side
 -- Also cuts off background tiles
 -- Amount in tiles
+---@param room Room
+---@param side "left"|"right"|"up"|"down"
+---@param amount integer
+---@return boolean
 function roomStruct.directionalResize(room, side, amount)
     local offsetX = side == "left" and amount * 8 or 0
     local offsetY = side == "up" and amount * 8 or 0
@@ -156,6 +197,10 @@ end
 
 -- Moves amount * step in the direction
 -- Step defaults to 8, being a tile
+---@param room Room
+---@param amountX integer
+---@param amountY integer
+---@param step integer|nil
 function roomStruct.move(room, amountX, amountY, step)
     step = step or 8
 
@@ -163,14 +208,21 @@ function roomStruct.move(room, amountX, amountY, step)
     room.y += amountY * step
 end
 
+---@param room Room
+---@return integer, integer
 function roomStruct.getPosition(room)
     return room.x, room.y
 end
 
+---@param room Room
+---@return integer, integer
 function roomStruct.getSize(room)
     return room.width, room.height
 end
 
+---@param room Room
+---@param seen table|nil
+---@return table
 function roomStruct.getSubLayers(room, seen)
     seen = seen or {}
 
@@ -187,6 +239,8 @@ function roomStruct.getSubLayers(room, seen)
     return seen
 end
 
+---@param room Room
+---@return table
 function roomStruct.encode(room)
     local res = {}
 
