@@ -246,6 +246,12 @@ end
 function love.quit(arg)
     local _, preventQuit = sceneHandler.quit(arg)
 
+    if not preventQuit then
+        local config = require("utils.config")
+
+        config.writeConfig(require("persistence"), true)
+    end
+
     return preventQuit
 end
 
