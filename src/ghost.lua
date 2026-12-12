@@ -267,14 +267,9 @@ local function createHoldableSprite(state)
         scaleY = state.flipY and -1 or 1,
         color = {1, 1, 1, OPACITY},
         justificationX = 0.5,
-        justificationY = 0.5,
+        justificationY = state.flipY and 1 or 0,
         depth = 0
     })
-
-    if sprite then
-        -- Same origin correction as the source plugin: center the sprite on the holdable
-        sprite.y = sprite.y - ((state.flipY and -1 or 1) * sprite.meta.height / 2)
-    end
 
     return sprite
 end
