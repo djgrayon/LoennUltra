@@ -2,6 +2,12 @@
 -- Most set/gets are inlined for performance reasons
 local dataUtils = require("utils.data")
 
+---@class Matrix
+---@field _width integer
+---@field _height integer
+---@field [integer] string
+
+---@class MatrixLib
 local matrix = {}
 
 local matrixMt = {}

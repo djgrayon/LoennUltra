@@ -1,8 +1,16 @@
 local matrixLib = require("utils.matrix")
 local utils = require("utils")
 
+---@class Tiles
+---@field _type string
+---@field raw table|nil
+---@field matrix Matrix
 local tilesStruct = {}
 
+---@param matrix Matrix
+---@param separator string|nil
+---@param empty string|nil
+---@return string
 function tilesStruct.matrixToTileString(matrix, separator, empty)
     separator = separator or ""
     empty = empty or "0"
@@ -23,6 +31,9 @@ function tilesStruct.matrixToTileString(matrix, separator, empty)
     return table.concat(lines, "\n")
 end
 
+---@param matrix Matrix
+---@param empty string
+---@return integer[]
 local function getRelevantCols(matrix, empty)
     empty = empty or "0"
 
@@ -44,6 +55,8 @@ local function getRelevantCols(matrix, empty)
     return relevantCols
 end
 
+---@param relevantCols integer[]
+---@return integer
 local function getRelevantRowCount(relevantCols)
     for y = #relevantCols, 1, -1 do
         if relevantCols[y] > 0 then
@@ -54,6 +67,10 @@ local function getRelevantRowCount(relevantCols)
     return 0
 end
 
+---@param matrix Matrix
+---@param separator string|nil
+---@param empty string|nil
+---@return string
 function tilesStruct.matrixToTileStringMinimized(matrix, separator, empty)
     separator = separator or ""
     empty = empty or "0"
@@ -72,6 +89,10 @@ function tilesStruct.matrixToTileStringMinimized(matrix, separator, empty)
     return table.concat(lines, "\n")
 end
 
+---@param tiles string
+---@param separator string|integer|nil
+---@param empty string|integer|nil
+---@return Matrix
 function tilesStruct.tileStringToMatrix(tiles, separator, empty)
     separator = separator or 1
     empty = empty or "0"
@@ -104,6 +125,13 @@ function tilesStruct.tileStringToMatrix(tiles, separator, empty)
 end
 
 -- Returns nil if no resizing is needed
+---@param tiles Tiles
+---@param width integer
+---@param height integer
+---@param default string|integer
+---@param offsetX integer|nil
+---@param offsetY integer|nil
+---@return Matrix|nil
 function tilesStruct.resizeMatrix(tiles, width, height, default, offsetX, offsetY)
     offsetX = offsetX or 0
     offsetY = offsetY or 0
@@ -142,6 +170,11 @@ function tilesStruct.resizeMatrix(tiles, width, height, default, offsetX, offset
     end
 end
 
+---@param tiles Tiles
+---@param width integer
+---@param height integer
+---@param default string|nil
+---@return Tiles
 function tilesStruct.resize(tiles, width, height, default)
     local newTilesMatrix = tilesStruct.resizeMatrix(tiles, width, height, default or "0")
 
@@ -152,6 +185,9 @@ function tilesStruct.resize(tiles, width, height, default)
     return tiles
 end
 
+---@param m Matrix
+---@param raw table|nil
+---@return Tiles
 function tilesStruct.fromMatrix(m, raw)
     local tiles = {
         _type = "tiles",
@@ -164,6 +200,11 @@ function tilesStruct.fromMatrix(m, raw)
 end
 
 -- Adds or removes amount rows/columns from the given side
+---@param tiles Tiles
+---@param side "left"|"right"|"up"|"down"
+---@param amount integer
+---@param default string|nil
+---@return Tiles|false
 function tilesStruct.directionalResize(tiles, side, amount, default)
     if not tiles then
         return false
@@ -192,10 +233,14 @@ function tilesStruct.directionalResize(tiles, side, amount, default)
     return tiles
 end
 
+---@param data table
+---@return Tiles
 function tilesStruct.decode(data)
     return tilesStruct.fromMatrix(tilesStruct.tileStringToMatrix(data.innerText or ""), data)
 end
 
+---@param tiles Tiles
+---@return table
 function tilesStruct.encode(tiles)
     local res = {}
 
