@@ -130,7 +130,7 @@ local function removeDependencyCallback(modName, interactionData)
         for i = #dependencies, 1, -1 do
             local dependency = dependencies[i]
 
-            if dependency.Name == modName then
+            if dependency.Name == modName or (dependency.Name ~= nil and tostring(dependency.Name) == tostring(modName)) then
                 table.remove(dependencies, i)
             end
         end

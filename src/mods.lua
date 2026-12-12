@@ -480,7 +480,7 @@ end
 function modHandler.findLoadedMod(name)
     for modFolderName, metadata in pairs(modHandler.modMetadata) do
         for _, info in ipairs(metadata) do
-            if info.Name == name then
+            if info.Name == name or (info.Name ~= nil and name ~= nil and tostring(info.Name) == tostring(name)) then
                 return info, metadata
             end
         end
@@ -622,7 +622,7 @@ function modHandler.getCurrentModName(maxDepth)
             for modFolderName, metadata in pairs(modHandler.modMetadata) do
                 if metadata._mountPoint == specificName then
                     if metadata[1] then
-                        return metadata[1].Name
+                        return tostring(metadata[1].Name)
                     end
                 end
             end
@@ -1238,12 +1238,12 @@ function modHandler.getDependencyModNames(metadata, addSelf)
 
     for _, info in ipairs(metadata) do
         if addSelf ~= false and info.Name then
-            table.insert(dependedOnMods, info.Name)
+            table.insert(dependedOnMods, tostring(info.Name))
         end
 
         for _, dependency in ipairs(info.Dependencies or {}) do
             if dependency.Name then
-                table.insert(dependedOnMods, dependency.Name)
+                table.insert(dependedOnMods, tostring(dependency.Name))
             end
         end
     end
