@@ -291,8 +291,6 @@ function roomStruct.encode(room)
     res.cameraOffsetX = room.cameraOffsetX
     res.cameraOffsetY = room.cameraOffsetY
 
-    -- Node order must not depend on pairs() over string keys, so sort the layer
-    -- names before writing: otherwise identical rooms encode to different bytes.
     local tileNames = {}
 
     for raw in pairs(structTilesNames) do

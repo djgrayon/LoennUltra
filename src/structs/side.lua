@@ -42,8 +42,6 @@ local function binfileify(name, data)
         __children = {}
     }
 
-    -- Child order must not depend on pairs() over string keys, so sort the keys
-    -- before recursing: otherwise identical maps encode to different bytes.
     for k, v in pairs(data) do
         if type(v) ~= "table" then
             res[k] = v

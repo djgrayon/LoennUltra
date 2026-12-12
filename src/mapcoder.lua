@@ -214,8 +214,6 @@ function mapcoder.encodeTable(writer, data, lookup)
 
     local children = data.__children or {}
 
-    -- Attribute order must not depend on pairs() over string keys, so sort the
-    -- keys before writing: otherwise identical maps encode to different bytes.
     local attributeNames = {}
 
     for attr in pairs(data) do
@@ -276,8 +274,6 @@ function mapcoder.encodeFile(path, data, header)
         table.insert(lookupStrings, s)
     end
 
-    -- pairs() over string keys is hash-ordered and not stable across processes,
-    -- so sort the lookup table to make the encoded bytes deterministic.
     table.sort(lookupStrings)
 
     writer:writeString(header)
