@@ -2,6 +2,7 @@
 -- from the shared tilesets/scenery atlas, not autotiled terrain.
 local scenery = require("scenery")
 local objectTilesStruct = require("structs.object_tiles")
+local roomStruct = require("structs.room")
 local matrix = require("utils.matrix")
 
 local objectTilePlacement = {}
@@ -11,7 +12,7 @@ local function ensureObjectTiles(room)
 
     if not tiles then
         tiles = objectTilesStruct.fromMatrix(matrix.filled(-1, math.ceil(room.width / 8), math.ceil(room.height / 8)))
-        room.sceneryObj = tiles
+        roomStruct.setLayer(room, "sceneryObj", tiles)
 
     else
         local width, height = tiles.matrix:size()

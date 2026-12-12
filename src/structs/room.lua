@@ -59,6 +59,15 @@ local structMutlipleNames = {
 roomStruct.recommendedMinimumWidth = 320
 roomStruct.recommendedMinimumHeight = 184
 
+---@param room Room
+---@param layerName string
+---@param tiles Tiles|table|false|nil
+function roomStruct.setLayer(room, layerName, tiles)
+    room[layerName] = tiles
+    room._tileVersions = room._tileVersions or {}
+    room._tileVersions[layerName] = (room._tileVersions[layerName] or 0) + 1
+end
+
 ---@param data table
 ---@return Room
 function roomStruct.decode(data)
@@ -125,7 +134,7 @@ function roomStruct.decode(data)
 
             -- Resize to make sure the tiles fill the room
             -- Fixes a few awkward issues with tiles
-            room[target] = struct.resize(struct.decode(value), roomTilesWidth, roomTilesHeight)
+            roomStruct.setLayer(room, target, struct.resize(struct.decode(value), roomTilesWidth, roomTilesHeight))
         end
 
         if structMutlipleNames[name] then
@@ -143,7 +152,7 @@ function roomStruct.decode(data)
         local target, struct = handler[1], handler[2]
 
         if not room[target] then
-            room[target] = struct.resize(struct.decode(""), roomTilesWidth, roomTilesHeight)
+            roomStruct.setLayer(room, target, struct.resize(struct.decode(""), roomTilesWidth, roomTilesHeight))
         end
     end
 
@@ -167,11 +176,11 @@ function roomStruct.directionalResize(room, side, amount)
         return false
     end
 
-    room.tilesFg = tilesStruct.directionalResize(room.tilesFg, side, amount)
-    room.tilesBg = tilesStruct.directionalResize(room.tilesBg, side, amount)
-    room.sceneryObj = objectTilesStruct.directionalResize(room.sceneryObj, side, amount)
-    room.sceneryFg = objectTilesStruct.directionalResize(room.sceneryFg, side, amount)
-    room.sceneryBg = objectTilesStruct.directionalResize(room.sceneryBg, side, amount)
+    roomStruct.setLayer(room, "tilesFg", tilesStruct.directionalResize(room.tilesFg, side, amount))
+    roomStruct.setLayer(room, "tilesBg", tilesStruct.directionalResize(room.tilesBg, side, amount))
+    roomStruct.setLayer(room, "sceneryObj", objectTilesStruct.directionalResize(room.sceneryObj, side, amount))
+    roomStruct.setLayer(room, "sceneryFg", objectTilesStruct.directionalResize(room.sceneryFg, side, amount))
+    roomStruct.setLayer(room, "sceneryBg", objectTilesStruct.directionalResize(room.sceneryBg, side, amount))
 
     room.x -= offsetX
     room.y -= offsetY

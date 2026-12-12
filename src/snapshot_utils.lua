@@ -3,6 +3,7 @@ local utils = require("utils")
 local toolUtils = require("tool_utils")
 local state = require("loaded_state")
 local snapshot = require("structs.snapshot")
+local roomStruct = require("structs.room")
 local celesteRender = require("celeste_render")
 local tiles = require("tiles")
 local sceneHandler = require("scene_handler")
@@ -30,7 +31,7 @@ local function getRoomLayerSnapshot(room, layer, description, itemsBefore, items
         local targetRoom = state.getRoomByName(data.room)
 
         if targetRoom then
-            targetRoom[layer] = utils.deepcopy(itemsAfter)
+            roomStruct.setLayer(targetRoom, layer, utils.deepcopy(itemsAfter))
 
             redrawLayer(targetRoom, layer)
         end
@@ -40,7 +41,7 @@ local function getRoomLayerSnapshot(room, layer, description, itemsBefore, items
         local targetRoom = state.getRoomByName(data.room)
 
         if targetRoom then
-            targetRoom[layer] = utils.deepcopy(itemsBefore)
+            roomStruct.setLayer(targetRoom, layer, utils.deepcopy(itemsBefore))
 
             redrawLayer(targetRoom, layer)
         end
