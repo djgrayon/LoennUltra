@@ -280,7 +280,7 @@ local function mapSaveFailed(filename)
     resumeQueuedSave(filename)
 end
 
-function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
+local function saveFileUnsafe(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
     if filename and state.side then
         if addExtIfMissing ~= false and filesystem.fileExtension(filename) ~= "bin" then
             filename ..= ".bin"
@@ -319,7 +319,15 @@ function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtI
             temporaryFilename = filename
         end
 
-        filesystem.mkpath(filesystem.dirname(temporaryFilename))
+        local mkpathOk, mkpathResult = pcall(filesystem.mkpath, filesystem.dirname(temporaryFilename))
+
+        if not mkpathOk or not mkpathResult then
+            logging.warning(string.format("Failed to prepare save directory: %s", tostring(mkpathResult)))
+
+            mapSaveFailed(filename)
+
+            return
+        end
 
         tasks.newTask(
             (-> sideStruct.encodeTaskable(state.side)),
@@ -367,6 +375,28 @@ function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtI
                 end
             end
         )
+    end
+end
+
+function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
+    if not (filename and state.side) then
+        return
+    end
+
+    local safeFilename = filename
+
+    if addExtIfMissing ~= false and filesystem.fileExtension(safeFilename) ~= "bin" then
+        safeFilename ..= ".bin"
+    end
+
+    local ok, err = pcall(saveFileUnsafe, filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
+
+    if not ok then
+        logging.warning(string.format("Save failed: %s", tostring(err)))
+
+        if state.currentSaves[safeFilename] then
+            mapSaveFailed(safeFilename)
+        end
     end
 end
 
