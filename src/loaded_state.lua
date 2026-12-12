@@ -66,17 +66,31 @@ local function updateSideState(side, roomName, filename, eventName)
 
     history.reset()
 
-    local initialRoom = state.map and state.map.rooms[1]
+    local initialRoom = nil
 
-    if roomName then
-        local roomByName = state.getRoomByName(roomName)
+    local startLevel = state.side
+        and state.side.meta
+        and state.side.meta.mode
+        and state.side.meta.mode.StartLevel
 
-        if roomByName then
-            initialRoom = roomByName
-        end
+    if startLevel and startLevel ~= "" then
+        initialRoom = state.getRoomByName(startLevel)
+    end
+
+    if not initialRoom then
+        initialRoom = state.map and state.map.rooms[1]
     end
 
     state.selectItem(initialRoom)
+
+    if initialRoom then
+        viewportHandler.moveToPosition(
+            initialRoom.x + initialRoom.width / 2,
+            initialRoom.y + initialRoom.height / 2,
+            nil,
+            true
+        )
+    end
 
     persistence.lastLoadedFilename = filename
     persistence.lastSelectedRoomName = state.selectedItem and state.selectedItem.name
