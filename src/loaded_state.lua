@@ -331,8 +331,15 @@ function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtI
                             if binTask.success then
                                 if verifyMap ~= false then
                                     state.verifyFile(temporaryFilename, function()
-                                        filesystem.remove(filename)
-                                        filesystem.rename(temporaryFilename, filename)
+                                        local targetExists = filesystem.pathAttributes(filename) ~= nil
+                                        local removed = (not targetExists) or (filesystem.remove(filename) ~= nil)
+                                        local renamed = removed and (filesystem.rename(temporaryFilename, filename) ~= nil)
+
+                                        if not renamed then
+                                            mapSaveFailed(filename)
+
+                                            return
+                                        end
 
                                         if afterSaveCallback then
                                             afterSaveCallback(filename, state)
