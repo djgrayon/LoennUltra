@@ -51,7 +51,7 @@ function hangingLamp.sprite(room, entity)
 end
 
 function hangingLamp.selection(room, entity)
-    return utils.rectangle(entity.x, entity.y, 8, math.max(entity.height, 16))
+    return utils.rectangle(entity.x or 0, entity.y or 0, 8, math.max(entity.height or 0, 16))
 end
 
 return hangingLamp

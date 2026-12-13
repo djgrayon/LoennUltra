@@ -17,7 +17,7 @@ function fakeTilesHelper.generateFakeTilesMatrix(room, x, y, material, layer, bl
     local tilesMatrix = nil
     local width, height = 5, 5
 
-    local roomTiles = room[layer].matrix
+    local roomTiles = room[layer] and room[layer].matrix
 
     if materialType == "matrix" then
         local matrixWidth, matrixHeight = material:size()
@@ -37,7 +37,7 @@ function fakeTilesHelper.generateFakeTilesMatrix(room, x, y, material, layer, bl
         tilesMatrix = matrix.filled(material, width, height)
     end
 
-    if blendIn ~= false then
+    if blendIn ~= false and roomTiles then
         for ox = 1, width do
             tilesMatrix:setInbounds(ox, 1, roomTiles:get(x + ox - 3, y - 2, "0"))
             tilesMatrix:setInbounds(ox, 2, roomTiles:get(x + ox - 3, y - 1, "0"))

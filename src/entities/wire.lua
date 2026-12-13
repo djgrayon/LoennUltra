@@ -30,7 +30,11 @@ function wire.sprite(room, entity)
         end
     end
 
-    local firstNode = entity.nodes[1]
+    local firstNode = entity.nodes and entity.nodes[1]
+
+    if not firstNode then
+        return {}
+    end
 
     local start = {entity.x, entity.y}
     local stop = {firstNode.x, firstNode.y}

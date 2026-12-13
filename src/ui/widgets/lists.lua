@@ -425,9 +425,18 @@ local function moveListItem(fromList, fromListItem, toList, toListItem, fromInde
 end
 
 local function moveListItemInDirection(list, direction)
-    local index = list.selectedIndex
+    local index = list.selectedIndex or 0
+
+    if index < 1 then
+        return false
+    end
+
     local targetIndex = index + direction
     local listItem = list.children[index]
+
+    if not listItem then
+        return false
+    end
     local allowed = true
 
     -- Needs one extra to move downwards

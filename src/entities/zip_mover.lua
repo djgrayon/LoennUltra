@@ -109,10 +109,16 @@ function zipMover.sprite(room, entity)
 
     local x, y = entity.x or 0, entity.y or 0
     local width, height = entity.width or 16, entity.height or 16
-    local halfWidth, halfHeight = math.floor(entity.width / 2), math.floor(entity.height / 2)
+    local halfWidth, halfHeight = math.floor(width / 2), math.floor(height / 2)
 
     local nodes = entity.nodes or {{x = 0, y = 0}}
-    local nodeX, nodeY = nodes[1].x, nodes[1].y
+    local firstNode = nodes[1]
+
+    if not firstNode then
+        return {}
+    end
+
+    local nodeX, nodeY = firstNode.x, firstNode.y
 
     local centerX, centerY = x + halfWidth, y + halfHeight
     local centerNodeX, centerNodeY = nodeX + halfWidth, nodeY + halfHeight
@@ -129,10 +135,16 @@ end
 function zipMover.selection(room, entity)
     local x, y = entity.x or 0, entity.y or 0
     local width, height = entity.width or 8, entity.height or 8
-    local halfWidth, halfHeight = math.floor(entity.width / 2), math.floor(entity.height / 2)
+    local halfWidth, halfHeight = math.floor(width / 2), math.floor(height / 2)
 
     local nodes = entity.nodes or {{x = 0, y = 0}}
-    local nodeX, nodeY = nodes[1].x, nodes[1].y
+    local firstNode = nodes[1]
+
+    if not firstNode then
+        return utils.rectangle(x, y, width, height)
+    end
+
+    local nodeX, nodeY = firstNode.x, firstNode.y
     local centerNodeX, centerNodeY = nodeX + halfWidth, nodeY + halfHeight
 
     local theme = string.lower(entity.theme or "normal")
