@@ -106,6 +106,11 @@ function brushHelper.updateRender(room, x, y, material, layer, randomMatrix)
     local fg = layer == "tilesFg"
 
     local tiles = room[layer]
+
+    if not tiles or not tiles.matrix then
+        return false
+    end
+
     local tilesMatrix = tiles.matrix
 
     -- Getting upvalues
@@ -264,9 +269,13 @@ function brushHelper.placeTile(room, x, y, material, layer)
 end
 
 function brushHelper.getTile(room, x, y, layer)
-    local tilesMatrix = room[layer].matrix
+    local layerTiles = room and room[layer]
 
-    return tilesMatrix:get(x, y, "0")
+    if not layerTiles or not layerTiles.matrix then
+        return "0"
+    end
+
+    return layerTiles.matrix:get(x, y, "0")
 end
 
 function brushHelper.getTilerMeta(layer)

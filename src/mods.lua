@@ -1277,7 +1277,7 @@ function modHandler.formatAssociatedMods(language, modNames)
             displayNames[tostring(modNameLanguage)] = true
 
         else
-            displayNames[modName] = true
+            displayNames[tostring(modName)] = true
         end
     end
 

@@ -186,7 +186,13 @@ end
 function tiles.getSelectionFromRectangle(room, layer, rectangle)
     local tileStartX, tileStartY, tileStopX, tileStopY = getRectanglePoints(room, rectangle, true)
     local selection = getSelectionRectangle(tileStartX, tileStartY, tileStopX, tileStopY)
-    local matrix = room[layer].matrix
+    local layerTiles = room and room[layer]
+
+    if not layerTiles or not layerTiles.matrix then
+        return selection
+    end
+
+    local matrix = layerTiles.matrix
 
     if selection then
         selection.item = matrix:getSlice(tileStartX, tileStartY, tileStopX, tileStopY, "0")
@@ -225,7 +231,13 @@ function tiles.rebuildSelection(room, item)
 end
 
 local function updateBackingMatrix(room, layer, selections)
-    local matrix = utils.deepcopy(room[layer].matrix)
+    local layerTiles = room and room[layer]
+
+    if not layerTiles or not layerTiles.matrix then
+        return
+    end
+
+    local matrix = utils.deepcopy(layerTiles.matrix)
 
     for _, selection in ipairs(selections) do
         if selection.layer == layer then
