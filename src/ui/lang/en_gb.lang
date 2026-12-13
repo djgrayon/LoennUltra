@@ -271,6 +271,8 @@ settings.font.description.extrudeOverlappingTriggerText=Move labels of triggers 
 settings.font.description.ignoreOutOfRoomTextExtruding=Labels that are completely outside the room do not take part in separating overlapping labels.
 
 settings.editor.attribute.decalToForeground=Move Decals to Foreground
+settings.editor.attribute.openMapPosition=View on map open
+settings.editor.description.openMapPosition=When opening a map, position the view at its start room, or show the whole map (same as double-clicking the middle mouse button).
 settings.ui.theme.attribute.labelFontPath=UI Font
 settings.ui.theme.description.labelFontPath=Font used for interface labels. Auto follows the selected language. You can also put .ttf/.otf font files in a Fonts folder next to Lönn (subfolders are scanned too); reopen the settings to select them.
 settings.editor.attribute.decalToBackground=Move Decals to Background

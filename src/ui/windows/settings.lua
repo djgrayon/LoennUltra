@@ -44,6 +44,7 @@ local defaultTabForms = {
                     "spacer",
                     "editor.checkDependenciesOnSave",
                     "editor.sortRoomsOnSave",
+                    "editor.openMapPosition",
                 }
             },
             {
@@ -531,6 +532,15 @@ local defaultFieldInformation = {
     },
     ["editor.canvasZoomExtentsButton"] = {
         fieldType = "mouse_button"
+    },
+
+    ["editor.openMapPosition"] = {
+        fieldType = "string",
+        editable = false,
+        options = {
+            {"定位到起始房间", "startRoom"},
+            {"显示整张地图", "extents"}
+        }
     },
     ["editor.selectionAddModifier"] = {
         fieldType = "keyboard_modifier"

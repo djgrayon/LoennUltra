@@ -68,28 +68,39 @@ local function updateSideState(side, roomName, filename, eventName)
 
     local initialRoom = nil
 
-    local startLevel = state.side
-        and state.side.meta
-        and state.side.meta.mode
-        and state.side.meta.mode.StartLevel
-
-    if startLevel and startLevel ~= "" then
-        initialRoom = state.getRoomByName(startLevel)
-    end
-
-    if not initialRoom then
+    if configs.editor.openMapPosition == "extents" then
         initialRoom = state.map and state.map.rooms[1]
-    end
 
-    state.selectItem(initialRoom)
+        state.selectItem(initialRoom)
 
-    if initialRoom then
-        viewportHandler.moveToPosition(
-            initialRoom.x + initialRoom.width / 2,
-            initialRoom.y + initialRoom.height / 2,
-            nil,
-            true
-        )
+        if state.map and #state.map.rooms > 0 then
+            require("input_devices.viewport_device").zoomToExtents(state.map)
+        end
+
+    else
+        local startLevel = state.side
+            and state.side.meta
+            and state.side.meta.mode
+            and state.side.meta.mode.StartLevel
+
+        if startLevel and startLevel ~= "" then
+            initialRoom = state.getRoomByName(startLevel)
+        end
+
+        if not initialRoom then
+            initialRoom = state.map and state.map.rooms[1]
+        end
+
+        state.selectItem(initialRoom)
+
+        if initialRoom then
+            viewportHandler.moveToPosition(
+                initialRoom.x + initialRoom.width / 2,
+                initialRoom.y + initialRoom.height / 2,
+                nil,
+                true
+            )
+        end
     end
 
     persistence.lastLoadedFilename = filename
