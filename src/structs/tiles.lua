@@ -25,7 +25,11 @@ function tilesStruct.matrixToTileString(matrix, separator, empty)
         local start = matrix:index(1, y)
         local stop = matrix:index(width, y)
 
-        table.insert(lines, table.concat(row, separator, start, stop))
+        for i = start, stop do
+            row[#row + 1] = matrix[i] or empty
+        end
+
+        table.insert(lines, table.concat(row, separator))
     end
 
     return table.concat(lines, "\n")
@@ -45,7 +49,14 @@ local function getRelevantCols(matrix, empty)
         local x = width
 
         -- Look for first non empty tile from right to left
-        while x > 0 and matrix[matrixRowStart + x] == empty do
+        -- A nil cell is treated as empty: a damaged matrix must not widen the range below.
+        while x > 0 do
+            local value = matrix[matrixRowStart + x]
+
+            if value ~= nil and value ~= empty then
+                break
+            end
+
             x = x - 1
         end
 
@@ -82,8 +93,28 @@ function tilesStruct.matrixToTileStringMinimized(matrix, separator, empty)
     for y = 1, relevantRowsCount do
         local start = matrix:index(1, y)
         local stop = matrix:index(relevantCols[y], y)
+        local hasNil = false
 
-        lines[y] = table.concat(matrix, separator, start, stop)
+        for i = start, stop do
+            if matrix[i] == nil then
+                hasNil = true
+
+                break
+            end
+        end
+
+        if hasNil then
+            local row = {}
+
+            for i = start, stop do
+                row[#row + 1] = matrix[i] or empty
+            end
+
+            lines[y] = table.concat(row, separator)
+
+        else
+            lines[y] = table.concat(matrix, separator, start, stop)
+        end
     end
 
     return table.concat(lines, "\n")

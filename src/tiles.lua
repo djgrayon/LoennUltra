@@ -254,7 +254,7 @@ local function restoreBackingAreas(room, layer, targets, matrices)
     for _, target in ipairs(targets) do
         if target.layer == layer then
             local startX, startY, stopX, stopY = getRectanglePoints(room, target)
-            local slice = backingMatrix:getSlice(startX, startY, stopX, stopY)
+            local slice = backingMatrix:getSlice(startX, startY, stopX, stopY, "0")
 
             brushHelper.placeTile(room, startX, startY, slice, layer)
         end
