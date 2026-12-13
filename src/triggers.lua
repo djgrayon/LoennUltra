@@ -641,6 +641,21 @@ local function getPlacementLanguage(language, triggerName, name, key, default)
 end
 
 local function getAlternativeDisplayNames(placementInfo, name, language)
+    local result = {}
+
+    -- Search-only keywords from the language file, never displayed in the list
+    local keywordText = getPlacementLanguage(language, name, placementInfo.name, "keywords")
+
+    if keywordText then
+        for keyword in tostring(keywordText):gmatch("[^,]+") do
+            local trimmed = keyword:match("^%s*(.-)%s*$")
+
+            if #trimmed > 0 then
+                table.insert(result, trimmed)
+            end
+        end
+    end
+
     local alternativeName = placementInfo.alternativeName
     local alternativeNameType = type(alternativeName)
 
@@ -648,12 +663,10 @@ local function getAlternativeDisplayNames(placementInfo, name, language)
         local displayName = getPlacementLanguage(language, name, alternativeName, "name")
 
         if displayName then
-            return {displayName}
+            table.insert(result, displayName)
         end
 
     elseif alternativeNameType == "table" then
-        local result = {}
-
         for _, altName in ipairs(alternativeName) do
             local displayName = getPlacementLanguage(language, name, altName, "name")
 
@@ -661,10 +674,10 @@ local function getAlternativeDisplayNames(placementInfo, name, language)
                 table.insert(result, displayName)
             end
         end
+    end
 
-        if #result > 0 then
-            return result
-        end
+    if #result > 0 then
+        return result
     end
 end
 
