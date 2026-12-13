@@ -185,7 +185,7 @@ function tilesStruct.resizeMatrix(tiles, width, height, default, offsetX, offset
         if simpleResize then
             for x = 1, tilesWidth do
                 for y = 1, tilesHeight do
-                    newTilesMatrix:setInbounds(x, y, tilesMatrix:getInbounds(x, y))
+                    newTilesMatrix:setInbounds(x, y, tilesMatrix:get(x, y, default))
                 end
             end
 

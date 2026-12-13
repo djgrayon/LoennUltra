@@ -693,7 +693,7 @@ function filesystem.copyFromLoveFilesystem(mountPoint, output, folder)
         local mountPath = filesystem.joinpath(mountPoint, path)
         local info = love.filesystem.getInfo(mountPath)
 
-        if info.type == "file" then
+        if info and info.type == "file" then
             local fh = io.open(filesystem.joinpath(output, path), "wb")
 
             if fh then
@@ -703,7 +703,7 @@ function filesystem.copyFromLoveFilesystem(mountPoint, output, folder)
                 fh:close()
             end
 
-        elseif info.type == "directory" then
+        elseif info and info.type == "directory" then
             filesystem.copyFromLoveFilesystem(mountPoint, output, path)
         end
     end

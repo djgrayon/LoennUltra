@@ -80,7 +80,7 @@ end
 -- Use minimized string
 -- This might still use too much memory, but it is a start
 function tiles.getRoomTileSnapshotValue(room, layer)
-    if room and room[layer] then
+    if room and room[layer] and room[layer].matrix then
         local matrix = room[layer].matrix
         local tiles = tilesStruct.matrixToTileStringMinimized(matrix)
         local width, height = matrix:size()
