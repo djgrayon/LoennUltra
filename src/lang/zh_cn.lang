@@ -2016,10 +2016,10 @@ triggers.CommunalHelper/SJ/OshiroAttackTimeTrigger.placements.description.trigge
 triggers.CommunalHelper/AffectSpriteTrigger.placements.description.trigger=在触发器上修改某个实体贴图的属性（对象可以是玩家，或第一个与该节点碰撞的实体）。
 triggers.CommunalHelper/PlayerVisualModTrigger.placements.description.trigger=不依赖皮肤 mod 给玩家添加视觉扩展。由 Strawberry Jam 的滑板触发器扩展而来。
 entities.FrostHelper/TriggerSpinner.placements.description.default=自定义刺，行为类似触发刺。
-entities.FrostHelper/GrayBooster.placements.description.normal=不允许快速连泡的泡泡。默认进入即立刻加速，加速时长可调。
-entities.FrostHelper/GrayBooster.placements.description.red=不允许快速连泡的泡泡。默认进入即立刻加速，加速时长可调。行为类似红泡泡。
+entities.FrostHelper/GrayBooster.placements.description.normal=不允许快启的泡泡。默认进入即立刻加速，加速时长可调。
+entities.FrostHelper/GrayBooster.placements.description.red=不允许快启的泡泡。默认进入即立刻加速，加速时长可调。行为类似红泡泡。
 entities.FrostHelper/BlueBooster.placements.description.normal=进入时不会补充冲刺的泡泡。
-entities.FrostHelper/YellowBooster.placements.description.normal=不快速连泡就会杀死玩家的泡泡。
+entities.FrostHelper/YellowBooster.placements.description.normal=不快启就会杀死玩家的泡泡。
 entities.FrostHelper/IncrementBooster.placements.description.normal=增加冲刺数量而不是补充冲刺的泡泡。
 entities.FrostHelper/IncrementBooster.placements.description.red=增加冲刺数量而不是补充冲刺的泡泡。行为类似红泡泡。
 entities.FrostHelper/KeyIce.placements.description.normal=玩家冲刺时会消散、并在原位重生的钥匙。
