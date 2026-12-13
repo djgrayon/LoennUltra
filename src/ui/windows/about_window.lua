@@ -23,7 +23,7 @@ local aboutText = {
     title = "关于",
     readme = "打开 README",
     description = "Celeste 的关卡编辑器\n由 LÖVE 和 Lua 驱动。",
-    credits = "作者：Cruor、Vexatos、Lucky_boy（Deepseek）\n特别鸣谢：所有的 Loenn 插件作者、Myn_Gen、格莱西亚、Black_Ice、zzm、rifs、BadwayBear、川蓝、OldmanG、ForkKILLET、Und3rDragon\n汉化支持：Myn_Gen、v_t恨\n背景预览图支持：Myn_Gen",
+    credits = "作者：Cruor、Vexatos、Lucky_boy（Deepseek）\n特别鸣谢：所有的 Loenn 插件作者、Myn_Gen、格莱西亚、Black_Ice、zzm、rifs、BadwayBear、川蓝、OldmanG、ForkKILLET、UnderDragon\n汉化支持：Myn_Gen、v_t恨\n背景预览图支持：Myn_Gen",
     version = "编辑器版本：%s"
 }
 
