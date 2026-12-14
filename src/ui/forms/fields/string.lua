@@ -8,8 +8,51 @@ local dropdowns = require("ui.widgets.dropdown")
 
 local utils = require("utils")
 local utf8 = require("utf8")
+local languageRegistry = require("language_registry")
 
 local stringField = {}
+
+local function translateEnum(value)
+    if type(value) ~= "string" then
+        return value
+    end
+
+    local language = languageRegistry.getLanguage()
+    local enums = language and language.ui and language.ui.enum
+
+    if enums then
+        local entry = enums[value]
+
+        if entry and entry._exists then
+            return tostring(entry)
+        end
+    end
+
+    return value
+end
+
+local function translateFieldLanguage(fieldName, key)
+    if type(fieldName) ~= "string" then
+        return nil
+    end
+
+    local language = languageRegistry.getLanguage()
+
+    for _, group in ipairs({"entities", "triggers"}) do
+        local root = language and language[group]
+        local default = root and root.default
+        local attributes = default and default.attributes
+        local map = attributes and attributes[key]
+
+        if map then
+            local entry = map[fieldName]
+
+            if entry and entry._exists then
+                return tostring(entry)
+            end
+        end
+    end
+end
 
 stringField.fieldType = "string"
 
@@ -212,9 +255,7 @@ function stringField.getElement(name, value, options)
         return v
     end
 
-    local displayTransformer = options.displayTransformer or function(v)
-        return v
-    end
+    local displayTransformer = options.displayTransformer or translateEnum
 
     local minWidth, maxWidth = formFieldUtils.getMinMaxWidth(options)
 
@@ -225,7 +266,7 @@ function stringField.getElement(name, value, options)
 
     local displayValue = getDisplayValue(displayTransformer, value)
 
-    local label = uiElements.label(options.displayName or name)
+    local label = uiElements.label(translateFieldLanguage(name, "name") or options.displayName or name)
     local field = uiElements.field(displayValue, fieldChanged(formField)):with({
         minWidth = minWidth,
         maxWidth = maxWidth
@@ -280,9 +321,11 @@ function stringField.getElement(name, value, options)
         end
     end
 
-    if options.tooltipText then
+    local tooltipText = translateFieldLanguage(name, "description") or options.tooltipText
+
+    if tooltipText then
         label.interactive = 1
-        label.tooltipText = options.tooltipText
+        label.tooltipText = tooltipText
     end
 
     -- Long values are clipped to the field width: show them as a tooltip on hover so the full
