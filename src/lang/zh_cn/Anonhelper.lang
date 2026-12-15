@@ -1,0 +1,16 @@
+entities.Anonhelper/AnonCloud.attributes.description.pink=将外观改为粉色。不改变功能。
+entities.Anonhelper/AnonCloud.attributes.description.small=减小云的表面面积。
+entities.Anonhelper/WindCloud.attributes.description.fragile=决定云被触碰后是否会暂时消失。
+entities.Anonhelper/WindCloud.attributes.description.small=减小云的表面面积。
+entities.Anonhelper/OneUseBooster.attributes.description.red=决定泡泡是绿色且为短距离，还是红色且为无限距离。
+entities.Anonhelper/DestructableBounceBlock.attributes.description.notCoreMode=决定该实体是否忽略当前核心模式，并默认使用冰属性变体。
+entities.Anonhelper/FeatherBumper.attributes.description.wobble=弹球是否像原版那样晃动。
+entities.Anonhelper/CloudRefill.attributes.description.oneUse=该水晶使用后是否会重新生成。
+entities.Anonhelper/JellyRefill.attributes.description.oneUse=该水晶使用后是否会重新生成。
+entities.Anonhelper/FeatherRefill.attributes.description.oneUse=该水晶使用后是否会重新生成。
+entities.Anonhelper/SuperDashRefill.attributes.description.oneUse=该水晶使用后是否会重新生成。
+entities.Anonhelper/AnonCloud.attributes.name.pink=粉色
+entities.Anonhelper/AnonCloud.attributes.name.small=缩小
+entities.Anonhelper/WindCloud.attributes.name.fragile=脆弱
+entities.Anonhelper/WindCloud.attributes.name.small=缩小
+entities.Anonhelper/DestructableBounceBlock.attributes.name.notCoreMode=非核心模式

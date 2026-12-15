@@ -1,5 +1,5 @@
 entities.FlaglinesAndSuch/BlueBlock.attributes.description.dashes=玩家需要拥有多少冲刺，该方块才会变为实心。\n可以使用任意数字，但大于 2 时没有对应的视觉效果。
-entities.FlaglinesAndSuch/BlueBlock.attributes.description.overrideColors=可选的、用逗号分隔的十六进制颜色代码，用于重新着色该实体。如果这里少于 3 种颜色，实体将使用默认颜色。\n颜色顺序为：背景颜色--实心时的强调色--非实心时的强调色。\n例如 "ac3232,c8453c,b33a3a"\n还可以额外提供 3 种颜色，用于覆盖通常由前三种颜色推断出的颜色。\n第 4、5、6 种颜色分别控制：非实心时的背景颜色--启用时的描边颜色--非实心时的描边颜色。
+entities.FlaglinesAndSuch/BlueBlock.attributes.description.overrideColors=可选的、用逗号分隔的十六进制颜色代码，用于重新染色该实体。如果这里少于 3 种颜色，实体将使用默认颜色。\n颜色顺序为：背景颜色--实心时的强调色--非实心时的强调色。\n例如 "ac3232,c8453c,b33a3a"\n还可以额外提供 3 种颜色，用于覆盖通常由前三种颜色推断出的颜色。\n第 4、5、6 种颜色分别控制：非实心时的背景颜色--启用时的描边颜色--非实心时的描边颜色。
 entities.FlaglinesAndSuch/BonfireLight.attributes.description.lightColor=光源的颜色。
 entities.FlaglinesAndSuch/BonfireLight.attributes.description.lightFadeStart=与 LightFadeEnd 一起，指定光照距离中心多远时完全淡出。\n这两个设置之间的差值会影响光照阴影的柔和或生硬程度。
 entities.FlaglinesAndSuch/BonfireLight.attributes.description.lightFadeEnd=与 LightFadeStart 一起，指定光照距离中心多远时完全淡出。\n在距离中心达到该距离之前，光照会保持最大亮度。
@@ -29,7 +29,7 @@ entities.FlaglinesAndSuch/CustomFlagline.attributes.description.FlagDroopAmount=
 entities.FlaglinesAndSuch/CustomFlagline.attributes.description.Depth=旗帜在场景中的深度。数值越小越靠近相机，0 表示玩家所在的位置。
 entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.fake_heart=完成代码输入后是否应生成一个假水晶之心。
 entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.base_code=基础代码，用于决定宝石的颜色。
-entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.gem_override_colors=用于重新给宝石着色。方向 D、DL 和 R 若未在此指定则为白色。格式应为 direction,color,direction,color。
+entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.gem_override_colors=用于重新给宝石染色。方向 D、DL 和 R 若未在此指定则为白色。格式应为 direction,color,direction,color。
 entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.hint_mural_sprites=使用自定义提示壁画时的贴图路径。实际图片文件名末尾应追加 00、01、02、03。
 entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.dash_flavour_sounds=当玩家与该实体在同一房间内冲刺时，是否播放小小的点缀音效。
 entities.FlaglinesAndSuch/CustomReflectionStatue.attributes.description.Override_codes=玩家需要输入的四个冲刺代码组成的列表。用逗号分隔各个冲刺方向，用分号分隔各个代码。\n如果此字段不为空，则必须包含四个代码和三个分号——否则玩家冲刺时游戏会崩溃。

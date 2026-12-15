@@ -289,7 +289,7 @@ triggers.LuckyHelper/PasteItemDuplicator.attributes.description.duplicateOnEnter
 triggers.LuckyHelper/PasteItemDuplicator.attributes.description.showDuplicatedOrderNumber=这会生成数字文本以显示复制物品的顺序，当你想把物品放在特定位置时会很有帮助
 triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.whiteList=用逗号分隔的实体类名列表，表示要包含哪些实体（例如 Booster,CrystalStaticSpinner,etc）。留空则包含大多数实体。
 triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.blackList=用逗号分隔的实体类名列表，表示要忽略哪些实体（例如 Booster,CrystalStaticSpinner,etc）。
-triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.disperseFlag=一旦检测到该 flag，它会被移除，被包含的实体会分散一次；如果留空，则会在 Madeline 进入时触发（只能触发一次）
+triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.disperseFlag=一旦检测到该 flag，它会被移除，被包含的实体会分散一次；如果留空，则会在 玛德琳 进入时触发（只能触发一次）
 triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.disperseAudioEvent=分散时播放的音频，留空则不播放声音
 triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.disperseDirX=分散方向 x
 triggers.LuckyHelper/DisperseSpritesTrigger.attributes.description.disperseDirY=分散方向 y

@@ -1,12 +1,12 @@
 entities.CollabUtils2/MiniHeart.attributes.description.sprite=迷你心使用的贴图。
-entities.CollabUtils2/MiniHeart.attributes.description.refillDash=踩在心上弹起时是否补充冲刺。
+entities.CollabUtils2/MiniHeart.attributes.description.refillDash=踩在心上弹起时是否恢复冲刺。
 entities.CollabUtils2/MiniHeart.attributes.description.requireDashToBreak=玩家是否需要冲刺撞心才能收集它。\n取消勾选后，玩家触碰即可收集。
 entities.CollabUtils2/MiniHeart.attributes.description.noGhostSprite=勾选后，即使心已被收集，也不会使用「幽灵」贴图。
 entities.CollabUtils2/MiniHeart.attributes.description.particleColor=迷你心喷出粒子的颜色。留空则使用默认颜色。
 entities.CollabUtils2/MiniHeart.attributes.description.playPulseSound=心脉动时是否同时播放声音。
 entities.CollabUtils2/MiniHeart.attributes.description.flash=收集心时屏幕是否闪光。
 entities.CollabUtils2/FakeMiniHeart.attributes.description.sprite=假迷你心使用的贴图。
-entities.CollabUtils2/FakeMiniHeart.attributes.description.refillDash=踩在心上弹起时是否补充冲刺。
+entities.CollabUtils2/FakeMiniHeart.attributes.description.refillDash=踩在心上弹起时是否恢复冲刺。
 entities.CollabUtils2/FakeMiniHeart.attributes.description.requireDashToBreak=玩家是否需要冲刺撞心才能让它消失。\n取消勾选后，玩家触碰就会使心消失。
 entities.CollabUtils2/FakeMiniHeart.attributes.description.noGhostSprite=勾选后，即使心已被收集，也不会使用「幽灵」贴图。
 entities.CollabUtils2/FakeMiniHeart.attributes.description.particleColor=假迷你心喷出粒子的颜色。留空则使用默认颜色。
