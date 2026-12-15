@@ -113,12 +113,38 @@ function languageRegistry.loadLanguageFile(filename)
     languageRegistry.languages[name] = language.loadFile(filename, languageData)
 end
 
+local function loadLanguageFragmentFile(filename, languageName)
+    local languageData = languageRegistry.languages[languageName]
+
+    languageRegistry.languages[languageName] = language.loadFile(filename, languageData)
+end
+
+local function loadLanguageFragments()
+    for _, entry in ipairs(love.filesystem.getDirectoryItems("lang")) do
+        local path = "lang/" .. entry
+
+        if love.filesystem.getInfo(path, "directory") and languageRegistry.languages[entry] then
+            local fragments = {}
+
+            for _, filename in ipairs(love.filesystem.getDirectoryItems(path)) do
+                if utils.fileExtension(filename) == "lang" then
+                    table.insert(fragments, path .. "/" .. filename)
+                end
+            end
+
+            table.sort(fragments)
+            pluginLoader.loadPlugins(fragments, entry, loadLanguageFragmentFile, false, "lang")
+        end
+    end
+end
+
 function languageRegistry.unloadFiles()
     languageRegistry.languages = {}
 end
 
 function languageRegistry.loadInternalFiles()
     pluginLoader.loadPlugins("lang", nil, languageRegistry.loadLanguageFile, false, "lang")
+    loadLanguageFragments()
     pluginLoader.loadPlugins("ui/lang", nil, languageRegistry.loadLanguageFile, false, "lang")
 end
 

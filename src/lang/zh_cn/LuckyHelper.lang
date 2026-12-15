@@ -1,0 +1,4 @@
+entities.LuckyHelper/DreamZone.placements.keywords.normal=果冻区域
+entities.LuckyHelper/DreamZone_V2.placements.keywords.normal=果冻区域
+entities.LuckyHelper/StrawberryJamJar.placements.description.normal=从草莓酱移植而来；为避免素材署名问题，你可能需要替换贴图。
+triggers.LuckyHelper/OrderedFlagTrigger.placements.description.normal=按顺序设置 flag。
