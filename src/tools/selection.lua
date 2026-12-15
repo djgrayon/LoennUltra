@@ -181,17 +181,10 @@ local function resetSelectedLayerItems(layer)
 end
 
 function tool.setLayer(layer, subLayer)
-    local previousLayer = tool.layer
-
     resetSelectedLayerItems(layer)
     applySelectedLayerItems()
 
     tool.subLayer = subLayer
-
-    if previousLayer ~= tool.layer then
-        tool.setSelectionTargets({})
-        tool.setSelectionPreviews({})
-    end
 
     toolUtils.sendLayerEvent(tool, layer, subLayer)
 
@@ -203,17 +196,10 @@ function tool.setLayer(layer, subLayer)
 end
 
 function tool.selectSingleLayer(layer, subLayer)
-    local previousLayer = tool.layer
-
     resetSelectedLayerItems(layer)
     applySelectedLayerItems()
 
     tool.subLayer = subLayer or -1
-
-    if previousLayer ~= tool.layer then
-        tool.setSelectionTargets({})
-        tool.setSelectionPreviews({})
-    end
 
     return true
 end
