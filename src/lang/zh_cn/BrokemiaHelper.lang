@@ -18,7 +18,7 @@ entities.BrokemiaHelper/dependencyFlagController.placements.description.controll
 entities.BrokemiaHelper/floatierSpaceBlock.placements.description.floatier_space_block=月亮块，但许多不同参数都可自定义。
 entities.BrokemiaHelper/flowerField.placements.description.field=随机生成的花丛。可包含蒲公英与贴花。
 entities.BrokemiaHelper/moveBlockBarrier.placements.description.barrier=只阻挡移动块（原版与 mod 的）而让其他一切通过的屏障。
-entities.BrokemiaHelper/nonBadelineMovingBlock.placements.description.moving_block=不需要坏德琳 boss 在场的坏德琳 boss 移动块。\n还支持多节点、flag 激活与更多自定义。
+entities.BrokemiaHelper/nonBadelineMovingBlock.placements.description.moving_block=不需要Badeline boss 在场的Badeline boss 移动块。\n还支持多节点、flag 激活与更多自定义。
 entities.BrokemiaHelper/noodleEmitter.placements.description.emitter=发射面条生物。
 entities.BrokemiaHelper/questionableFlagController.placements.description.controller=为一个你本不该拿它当 flag 的东西设置 flag 的控制器。\nflag 格式为 BrokemiaHelperFlag_WHICH_VALUE，其中 WHICH 与 VALUE 会被替换为实际值。
 entities.BrokemiaHelper/tallGrass.placements.description.grass=一排草贴图，玩家从中走过时会摇动。

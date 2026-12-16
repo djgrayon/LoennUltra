@@ -1,7 +1,7 @@
-entities.lollyde_sj/SineDustie.placements.description.lollyde_sj_sinedustie=完全可自定义的尘埃精灵，可沿 X 轴和／或 Y 轴按正弦波轨迹移动。
+entities.lollyde_sj/SineDustie.placements.description.lollyde_sj_sinedustie=完全可自定义的煤球，可沿 X 轴和／或 Y 轴按正弦波轨迹移动。
 entities.lollyde_sj/SineDustie.attributes.description.xLinear=让 X 轴沿直线移动，而不是按正弦曲线移动。
 entities.lollyde_sj/SineDustie.attributes.description.yLinear=让 Y 轴沿直线移动，而不是按正弦曲线移动。
-entities.lollyde_sj/MaskedOutline.placements.description.lollyde_sj_maskedoutline=每个房间最多放置一个。仅保证与原版加速器和水晶兼容。\n不跟随换过贴图的形状。
+entities.lollyde_sj/MaskedOutline.placements.description.lollyde_sj_maskedoutline=每个房间最多放置一个。仅保证与原版泡泡和水晶兼容。\n不跟随换过贴图的形状。
 triggers.lollyde_sj/PocketUmbrellaTrigger.placements.description.lollyde_sj_PocketUmbrellaTrigger=确保每个重生点都被触发器覆盖（除非你清楚自己在做什么）。\n并非每个房间都必须放置；但若出现异常行为，作者概不负责。
 triggers.lollyde_sj/PocketUmbrellaTrigger.attributes.description.enabled=启用或禁用口袋伞。
 triggers.lollyde_sj/PocketUmbrellaTrigger.attributes.description.revertOnLeave=离开触发器时是否还原为进入前的设置。

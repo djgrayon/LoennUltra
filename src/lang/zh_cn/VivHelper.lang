@@ -74,7 +74,7 @@ triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.AddTriggerO
 triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.ExitVelocityX=修改玩家的 X 速度。VelocityModifier 决定修改方式。\n如果你使用 Add，参考值是：一次冲刺的速度为 "240"。
 triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.ExitVelocityY=修改玩家的 Y 速度。VelocityModifier 决定修改方式。\n如果你使用 Add，参考值是：一次冲刺的速度为 "240"。
 triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.VelocityModifier=改变 ExitVelocityX 和 ExitVelocityY 修改玩家速度的方式。
-triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.Dreaming=开启或关闭果冻状态。
+triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.Dreaming=开启或关闭梦境中状态。
 triggers.VivHelper/MainInstantTeleportTrigger.attributes.description.CameraType=将相机的类型设置为下拉列表中列出的选项。不要填自定义数字，这可能会导致游戏崩溃。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.newPosX=传送位置在房间 "WarpRoom" 中的 X 坐标。\n设为 -1 会使用「默认」值——即玩家原来的 (X,Y)，但位于新房间中。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.newPosY=传送位置在房间 "WarpRoom" 中的 Y 坐标。\n设为 -1 会使用「默认」值——即玩家原来的 (X,Y)，但位于新房间中。
@@ -84,7 +84,7 @@ triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.AddTrigge
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.ExitVelocityX=修改玩家的 X 速度。VelocityModifier 决定修改方式。\n如果你使用 Add，参考值是：一次冲刺的速度为 "240"。\n如果使用 ExitVelocityS，请不要使用此项。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.ExitVelocityY=修改玩家的 Y 速度。VelocityModifier 决定修改方式。\n如果你使用 Add，参考值是：一次冲刺的速度为 "240"。\n如果使用 ExitVelocityS，请不要使用此项。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.VelocityModifier=改变 ExitVelocityX/Y/S 修改玩家速度的方式。
-triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.Dreaming=开启或关闭果冻状态。
+triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.Dreaming=开启或关闭梦境中状态。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.ExitVelocityS=不区分方向地修改玩家的总速度。
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.name.ZFlagsData=所需 flag
 triggers.VivHelper/CustomInstantTeleportTrigger.attributes.description.ZFlagsData=开启或关闭此传送器所需的 flag 集合。如果所有 flag 都处于使列表为开的状态，则传送器会开启。\n示例："flag1,!flag2,flag3" = 如果 flag1 和 flag3 已触发而 flag2 未触发，则激活传送器。
@@ -257,7 +257,7 @@ entities.VivHelper/CustomCoreBlock.attributes.name.CoreState=核心状态
 entities.VivHelper/CustomCoreBlock.attributes.name.WindUpDist=蓄力距离
 entities.VivHelper/CustomCoreBlock.attributes.name.IceWindUpDist=冰蓄力距离
 entities.VivHelper/CustomCoreBlock.attributes.name.BounceDist=弹回距离
-entities.VivHelper/CustomCoreBlock.attributes.name.LiftSpeedXMult=抬升速度 X 乘数
+entities.VivHelper/CustomCoreBlock.attributes.name.LiftSpeedXMult=机关加速速度 X 乘数
 entities.VivHelper/CustomCoreBlock.attributes.name.WallPushTime=墙面推动时间
 entities.VivHelper/CustomCoreBlock.attributes.name.BounceEndTime=弹跳结束时间
 entities.VivHelper/CustomDashBlock.attributes.name.FlagOnBreak=破碎时设置 flag

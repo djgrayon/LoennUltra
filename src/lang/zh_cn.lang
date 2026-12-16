@@ -660,7 +660,7 @@ entities.hanginglamp.placements.name.hanging_lamp=Hanging Lamp
 
 # Badeline Boost
 entities.badelineBoost.placements.name.boost=Badeline Boost
-entities.badelineBoost.attributes.description.lockCamera=激活后，镜头被锁定。\n译者注：启用该属性时，玩家一旦从上移动到镜头下方，将会立马暴毙。作用类似 Killbox。
+entities.badelineBoost.attributes.description.lockCamera=激活后，镜头被锁定。\n译者注：启用该属性时，玩家一旦从上移动到镜头下方，将会立马暴毙。作用类似致命区域。
 entities.badelineBoost.attributes.description.canSkip=若玩家位于当前位置右侧过远(100 像素)，Badeline 会移动到下一个节点位置。
 entities.badelineBoost.attributes.description.finalCh9Boost=决定最后一次上抛是否会结束关卡。\n若启用，会将玩家传送到房间 "end-granny"；若玩家持有金草莓且未启用 finalCh9GoldenBoost，则改为传送到金限房 "end-golden"。\n需要背景中存在黑洞，若黑洞位于前景则无效。
 entities.badelineBoost.attributes.description.finalCh9GoldenBoost=用于表示当前位于金限房并从该房间上抛离开。会跳过 finalCh9Boost 中的检查；若同时启用了 finalCh9Boost，则必定结束关卡。
@@ -670,7 +670,7 @@ entities.badelineBoost.attributes.description.finalCh9Dialog=若同时启用了 
 entities.finalBoss.placements.name.boss=Badeline Boss
 entities.finalBoss.attributes.description.startHit=决定 Badeline Boss 是在被触碰一次后才开始攻击，还是进入房间后就立即攻击。
 entities.finalBoss.attributes.description.patternIndex=决定 Badeline 使用哪种攻击模式。\n0 - 被击中一次后 Badeline 变身为 Boss\n1 - 发射光球\n2 - 发射激光，随后一个光球\n3 - 发射五组双光球\n4 - 发射五组双光球，随后一道激光\n5 - 发射激光，随后三组双光球\n6 - 发射激光\n7 - 以更短延迟发射光球\n8 - 以更短延迟发射激光\n9 - 发射一连串光球\n10 - 什么也不做\n11 - 以更长延迟发射光球\n12 - 什么也不做\n13 - 被击中一次后发射光球\n14 - 以极短延迟发射激光\n15 - 以更长延迟发射激光
-entities.finalBoss.attributes.description.cameraLockY=决定是否垂直锁定镜头，作用类似 Killbox。
+entities.finalBoss.attributes.description.cameraLockY=决定是否垂直锁定镜头，作用类似致命区域。
 
 # Oshiro Boss
 entities.friendlyGhost.placements.name.oshiro_boss=Oshiro Boss
@@ -730,7 +730,7 @@ entities.playerSeeker.placements.name.player_seeker=Player Seeker
 # Chapter Checkpoint
 entities.checkpoint.attributes.name.bg=背景
 entities.checkpoint.attributes.description.inventory=决定从指定章节加载时玩家的物品状态。\\n 自动：沿用 Metadata 中的物品状态\\n Prologue：0 次冲刺，禁用梦境方块，背着背包，启用地面回复冲刺\\n Default：1 次冲刺，启用梦境方块，背着背包，启用地面回复冲刺\\n OldSite：1 次冲刺，禁用梦境方块，背着背包，启用地面回复冲刺\\n CH6End：2 次冲刺，启用梦境方块，背着背包，启用地面回复冲刺\\n TheSummit：2 次冲刺，启用梦境方块，不背背包，启用地面回复冲刺\\n Core：2 次冲刺，启用梦境方块，背着背包，禁用地面回复冲刺
-entities.checkpoint.attributes.description.dreaming=决定从指定章节加载时的 dreaming 状态。\\nAutomatic：沿用 Metadata 中的 dreaming 状态。
+entities.checkpoint.attributes.description.dreaming=决定从指定章节加载时的梦境中状态。\\nAutomatic：沿用 Metadata 中的梦境中状态。
 entities.checkpoint.attributes.description.checkpointID=手动指定存档点在关卡选择界面中的排列顺序。此设置会覆盖 Everest 的自动存档点排序系统。（默认值：-1）
 entities.checkpoint.attributes.description.allowOrigin=是否允许该存档点在坐标为 (0, 0) 时由 Everest 自动设置，而不进行特殊处理。\n译者注：Everest 对位置放在 (0, 0) 的 checkpoint 有特殊处理、。勾上 Allow Origin 后就取消这种特殊处理，让它按普通存档点对待。\n特殊处理是指：Everest 遇到坐标正好在 (0, 0) 的 checkpoint 时，会把它当成默认占位，不把它当成玩家真正摆放的存档点。
 entities.checkpoint.attributes.description.bg=用作存档点背景的图片。\n填写 "9" 将自动对应完整路径 "objects/checkpoint/bg/9.png"；留空则不使用背景图片。
@@ -921,11 +921,11 @@ entities.dashSwitchV.attributes.description.ceiling=将开关实体垂直翻转�
 entities.dashSwitchV.attributes.description.allGates=决定开关是否开启所有 Temple Gate，而非仅开启距离最近的一扇。\n译者注：这里仅仅针对房间内的 Temple Gate。
 
 # Memorial
-entities.memorial.attributes.description.dreaming=将纪念碑的文字切换为 2A 梦境状态下的文本。
+entities.memorial.attributes.description.dreaming=将纪念碑的文字切换为 2A 梦境中的文本。
 
 # Memorial (Everest)
 entities.everest/memorial.placements.name.memorial=Custom Memorial
-entities.everest/memorial.attributes.description.dreaming=将纪念碑的文字切换为 2A 梦境状态下的文本。
+entities.everest/memorial.attributes.description.dreaming=将纪念碑的文字切换为 2A 梦境中的文本。
 entities.everest/memorial.attributes.description.dialog=指定用于获取纪念碑文字的 Dialog key。
 entities.everest/memorial.attributes.description.sprite=指定纪念碑使用的贴图。
 entities.everest/memorial.attributes.description.spacing=设置文字之间的间距。
@@ -1234,7 +1234,7 @@ entities.everest/starClimbGraphicsController.attributes.description.fgColor= Sta
 entities.everest/starClimbGraphicsController.attributes.description.bgColor= Star Jump Block 特效的背景颜色。
 
 # Badeline Boss
-entities.finalBoss.attributes.description.cameraPastY=锁定镜头，禁止其向上移动，并将屏幕底部的死亡边界调整至 Badeline Boss 当前位置的下方。
+entities.finalBoss.attributes.description.cameraPastY=锁定镜头，禁止其向上移动，并将屏幕底部的致命区域边界调整至 Badeline Boss 当前位置的下方。
 
 # Condition Block
 entities.conditionBlock.placements.name.condition_block=Condition Block
@@ -1686,8 +1686,8 @@ entities.bigSpinner.placements.keywords.bumper=弹球
 entities.floatingDebris.placements.keywords.floating_debris=漂浮碎屑
 entities.foregroundDebris.placements.keywords.foreground_debris=前景碎屑
 entities.hanginglamp.placements.keywords.hanging_lamp=吊灯
-entities.badelineBoost.placements.keywords.boost=坏德琳球,badeline球
-entities.finalBoss.placements.keywords.boss=坏德琳 boss
+entities.badelineBoost.placements.keywords.boost=Badeline球
+entities.finalBoss.placements.keywords.boss=Badeline boss
 entities.friendlyGhost.placements.keywords.oshiro_boss=Oshiro boss
 entities.oshirodoor.placements.keywords.oshiro_door=Oshiro 门
 entities.fireBall.placements.keywords.fireball=火球
@@ -1735,8 +1735,8 @@ entities.wallBooster.placements.keywords.ice_right=冰墙（右）,冰墙,传送
 entities.bounceBlock.placements.keywords.fire=岩浆块（热）,岩浆块,弹跳块
 entities.bounceBlock.placements.keywords.fire_bounce=岩浆块,弹跳块
 entities.bounceBlock.placements.keywords.ice=冰块,岩浆块,弹跳块
-entities.darkChaser.placements.keywords.dark_chaser=badeline 追逐者,badeline追逐者
-entities.darkChaserEnd.placements.keywords.barrier=badeline 追逐者屏障
+entities.darkChaser.placements.keywords.dark_chaser=Badeline 追逐者,Badeline追逐者
+entities.darkChaserEnd.placements.keywords.barrier=Badeline 追逐者屏障
 entities.movingPlatform.placements.keywords.default=移动平台（默认）,移动平台
 entities.movingPlatform.placements.keywords.cliffside=移动平台（山脊）,移动平台
 entities.sinkingPlatform.placements.keywords.default=下沉平台（默认）,下沉平台
@@ -1881,8 +1881,8 @@ entities.soundSource.placements.keywords.sound_source=音源
 entities.SummitBackgroundManager.placements.keywords.manager=山顶背景管理器
 entities.cutsceneNode.placements.keywords.cutscene_node=过场节点
 entities.hahaha.placements.keywords.hahaha=哈哈镜
-entities.finalBossMovingBlock.placements.keywords.moving_block=坏德琳 boss 移动块
-entities.finalBossFallingBlock.placements.keywords.falling_block=坏德琳 boss 掉落块
+entities.finalBossMovingBlock.placements.keywords.moving_block=Badeline boss 移动块
+entities.finalBossFallingBlock.placements.keywords.falling_block=Badeline boss 掉落块
 entities.everest/coreMessage.placements.keywords.core_message=核心信息
 entities.starJumpBlock.placements.keywords.star_jump_block=星跳块
 entities.starClimbController.placements.keywords.controller=星攀控制器
