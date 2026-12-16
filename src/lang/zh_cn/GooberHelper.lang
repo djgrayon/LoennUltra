@@ -1,0 +1,26 @@
+entities.GooberHelper/FluidSimulation.attributes.description.🐸READ_THIS_TEXTBOX🐸=你好。
+entities.GooberHelper/FluidSimulation.attributes.description.HOVER_OVER_THIS=此实体会占用大量渲染目标；实体越大，运行负担越重。320×184 的模拟区域通常运行正常，但请务必谨慎。若想到更多自定义选项，欢迎私信作者；作者很乐意实现。祝玩得开心！
+entities.GooberHelper/FluidSimulation.attributes.description.playerVelocityInfluence=玩家速度对流体速度的影响程度（可以为负值，以产生有趣的效果）。
+entities.GooberHelper/FluidSimulation.attributes.description.playerSizeInfluence=玩家产生的流体影响范围。
+entities.GooberHelper/FluidSimulation.attributes.description.texture=模拟使用的初始贴图，路径为 Graphics/Atlases/Gameplay/[value]。
+entities.GooberHelper/FluidSimulation.attributes.description.velocityDiffusion=速度扩散的指数衰减常数（1 表示不扩散，0.85 表示快速扩散；此值未按 delta time 归一化）。
+entities.GooberHelper/FluidSimulation.attributes.description.colorDiffusion=颜色扩散的指数衰减常数，含义与速度扩散相同。
+entities.GooberHelper/FluidSimulation.attributes.description.playerHairDyeFactor=玩家为模拟染色时，玩家头发颜色所占的影响比例。
+entities.GooberHelper/FluidSimulation.attributes.description.dyeColor=染色使用的手动颜色。用逗号分隔十六进制颜色代码，并在末尾添加 |[number] 来控制所有染色颜色的亮度（例如：00ffff,ffffff,ff44ff|0.5）。
+entities.GooberHelper/FluidSimulation.attributes.description.dyeCycleSpeed=上一项中各颜色循环变化的速度。
+entities.GooberHelper/FluidSimulation.attributes.description.depth=实体深度（-10000 表示位于玩家前方，10001 表示位于所有对象后方；还有其他取值）。
+entities.GooberHelper/FluidSimulation.attributes.description.playerSpeedForFullBrightness=染色达到最大亮度所需的玩家速度（亮度 = Math.Clamp(player.Speed.Length() / playerSpeedForFullBrightness, 0, 1)）。
+entities.GooberHelper/FluidSimulation.attributes.description.pressureIterations=计算压力时迭代的次数；次数越多，结果越准确。
+entities.GooberHelper/FluidSimulation.attributes.description.vorticity=作者也不确定该如何描述此项，但祝你玩得开心。此项有些不稳定；数值高于约 0.15 时可能会失控。
+entities.GooberHelper/FluidSimulation.attributes.description.shockwaveSize=河豚和新浪爆炸产生的冲击波大小。
+entities.GooberHelper/FluidSimulation.attributes.description.shockwaveForce=河豚和新浪爆炸产生的冲击波力度。
+entities.GooberHelper/FluidSimulation.attributes.description.doExplosionShockwave=是否让新浪和河豚的爆炸产生冲击波。
+entities.GooberHelper/FluidSimulation.attributes.description.onlyDyeWhileDashing=是否只在玩家冲刺时为模拟染色。
+entities.GooberHelper/FluidSimulation.attributes.description.onlyInfluenceWhileDashing=是否只在玩家冲刺时影响模拟。
+entities.GooberHelper/GameSuspensionIgnore.attributes.description.types=要忽略的实体类型。
+entities.GooberHelper/GameSuspensionIgnore.placements.description.gameSuspensionIgnore=让指定实体不受 RefillFreezeGameSuspension 选项的暂停效果影响。
+entities.GooberHelper/Waterfall.attributes.description.waterPadding=水体判定框向下延伸的距离。
+entities.GooberHelper/Waterfall.attributes.description.waterLayerDistance=水层视差所用的间距。
+entities.GooberHelper/Waterfall.attributes.description.splashDensity=每像素宽度生成的水花数量。
+triggers.GooberHelper/ZeroFrameProtector.placements.description.zeroFrameProtector=防止玩家以零帧方式触发某些输入：将玩家传送到触发器外侧。适用于 RCB、demo 等操作。
+triggers.GooberHelper/ZeroFrameProtector.attributes.description.mode=玩家应从哪个方向进入触发器。

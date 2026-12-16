@@ -1,0 +1,11 @@
+entities.BrassHelper/CoreHoldable.placements.description.cordable=可在水母和 Theo 水晶行为之间切换的可抓取物。
+entities.BrassHelper/CoreHoldable.attributes.description.flag=控制该可抓取物状态的 flag 名称。
+entities.BrassHelper/CoreHoldable.attributes.description.bubble=实体生成时是否处于漂浮状态。
+triggers.BrassHelper/ModifyColliderTrigger.placements.description.normal=修改各种实体的碰撞体。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.colliderX=新碰撞体在 X 轴上的偏移量。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.colliderY=新碰撞体在 Y 轴上的偏移量。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.colliderWidth=新碰撞体的宽度。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.colliderHeight=新碰撞体的高度。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.entityType=代码中实体的完整名称，例如“Celeste.TheoCrystal”或“Celeste.Mod.BrassHelper.Entities.JellyHolder”。\n可在调试模式下点击实体查看其完整名称。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.fieldName=实体中碰撞体字段的名称，默认为“Collider”。\n输入“#PickupCollider”可将目标改为可抓取物的拾取碰撞体。\n若实体使用 ColliderList 而非 Collider（例如 introcar），\n可输入“#N”来指定某个碰撞体，N 为非负整数。
+triggers.BrassHelper/ModifyColliderTrigger.attributes.description.despawnMode=触发器何时消失。\nNever：永不消失。\nOn first use：首次激活后消失。\nOn level load：房间加载完成后消失。
