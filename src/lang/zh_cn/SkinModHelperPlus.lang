@@ -1,0 +1,8 @@
+triggers.SkinModHelper/SkinSwapTrigger.attributes.description.playerVariant=将皮肤应用到玩家皮肤菜单中的玩家变体。
+triggers.SkinModHelper/SkinSwapTrigger.attributes.description.otherselfVariant=将皮肤应用到玩家皮肤菜单中的另我（Otherself）变体。
+triggers.SkinModHelper/SkinSwapTrigger.attributes.description.silhouetteVariant=将皮肤应用到玩家皮肤菜单中的剪影变体。
+triggers.SkinModHelper/EntityReskinTrigger.attributes.description.entityIndex=根据实体类型完整名称进一步筛选要换皮的实体序号。设为 -1 时处理全部匹配实体；非负数从 0 开始计数。
+triggers.SkinModHelper/EntityReskinTrigger.attributes.description.entityFullName=指定要换皮实体的 .NET 完整类型名，例如 Celeste.Strawberry。
+triggers.SkinModHelper/EntityReskinTrigger.attributes.description.newSpriteID=指定用于换皮的新贴图 ID，需对应 Sprites.xml 中的条目。
+triggers.SkinModHelper/PlayerAnimPrefixAddOnTrigger.attributes.description.revertOnLeave=勾选后，离开触发器时会还原进入前的状态。
+triggers.SkinModHelper/PlayerAnimPrefixAddOnTrigger.attributes.description.animPrefixAddOn=用于玩家动画的附加前缀，例如把“idle”变为“default_idle”。地图的 Sprites.xml 中，SkinModHelper_PlayerAnimFill 需包含带此前缀的动画。

@@ -23,14 +23,5 @@ triggers.ExCameraDynamics/CameraSliderSnapTrigger.placements.description.default
 entities.ExCameraDynamics/CameraReferenceFrame.attributes.name.easyKey=简易键
 entities.ExCameraDynamics/CameraReferenceFrame.attributes.name.zoom=缩放
 entities.ExCameraDynamics/ReferenceFrameLookout.attributes.name.easyKeys=简易键列表
-triggers.ExCameraDynamics/CameraZoomTrigger.attributes.name.isMax=为最大值
-triggers.ExCameraDynamics/CameraZoomTrigger.attributes.name.deleteFlag=停用 flag
-triggers.ExCameraDynamics/CameraZoomTrigger.attributes.name.mode=模式
-triggers.ExCameraDynamics/CameraDollyTrigger.attributes.name.duration=时长
-triggers.ExCameraDynamics/CameraDollyTrigger.attributes.name.zoomStart=起始缩放
-triggers.ExCameraDynamics/CameraDollyTrigger.attributes.name.zoomEnd=结束缩放
-triggers.ExCameraDynamics/CameraFrameTargetTrigger.attributes.name.lerpStrength=插值强度
-triggers.ExCameraDynamics/CameraFrameTargetTrigger.attributes.name.yOnly=仅 Y 轴
-triggers.ExCameraDynamics/CameraFrameTargetTrigger.attributes.name.xOnly=仅 X 轴
 triggers.ExCameraDynamics/CameraFrameTargetTrigger.attributes.name.easyKey=简易键
 triggers.ExCameraDynamics/CameraFrameTargetTrigger.attributes.name.lerpMode=插值模式

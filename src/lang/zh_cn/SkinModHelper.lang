@@ -1,0 +1,2 @@
+triggers.SkinModHelper/SkinSwapTrigger.attributes.description.revertOnLeave=勾选后，离开触发器时会还原进入前的状态。
+triggers.SkinModHelper/SkinSwapTrigger.attributes.description.skinId=要应用的皮肤 ID，需与 SkinModHelperConfig.yaml 中的 ID 一致。使用“Default”可应用玛德琳默认皮肤；留空则恢复玩家自己的皮肤。

@@ -7,7 +7,6 @@ triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.oncePerSession=�
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.filename=要加载的过场文件，路径相对于 mod 文件夹。不包含文件扩展名。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.arguments=传递给过场的额外参数。在代码中可通过 `arguments` 获取。如果可能，会尝试将其作为 Lua 代码求值。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.unskippable=过场从一开始是否可被跳过。
-entities.luaCutscenes/luaTalker.attributes.name.filename=文件名
 entities.luaCutscenes/luaTalker.attributes.name.arguments=参数
 entities.luaCutscenes/luaTalker.attributes.name.unskippable=不可跳过
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.name.oncePerSession=每个会话一次

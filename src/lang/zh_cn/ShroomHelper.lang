@@ -44,16 +44,12 @@ triggers.ShroomHelper/MultilayerMusicFadeTrigger.attributes.description.P3Direct
 triggers.ShroomHelper/MultilayerMusicFadeTrigger.attributes.description.persistent=玩家首次离开触发器时永久移除该触发器。仅在设置 "离开时销毁" 时生效。
 triggers.ShroomHelper/MultilayerMusicFadeTrigger.attributes.description.destroyOnLeave=若勾选，玩家首次离开触发器时会将其禁用。
 triggers.ShroomHelper/MultilayerMusicFadeTrigger.attributes.description.trackEvent=音乐轨道的 event 名称。留空则使用当前 event。
-entities.ShroomHelper/AttachedIceWall.attributes.name.spriteOffset=贴图偏移
 entities.ShroomHelper/KillerHeartGate.attributes.name.triggerDistance=触发距离
-entities.ShroomHelper/KillerHeartGate.attributes.name.customColor=自定义颜色
 entities.ShroomHelper/RealityDistortionField.attributes.name.rippleAreaMultiplier=波纹区域倍率
 entities.ShroomHelper/ShroomDashSwitch.attributes.name.doubleDashRefill=双冲刺恢复点
 entities.ShroomHelper/ShroomDashSwitch.attributes.name.isWindTrigger=风力触发
 entities.ShroomHelper/ShroomBookInteraction.attributes.name.assetKey=资源键
-entities.ShroomHelper/ShroomBookInteraction.attributes.name.enableFlag=启用 flag
 entities.ShroomHelper/ShroomBookInteraction.attributes.name.readFlag=读取 flag
-triggers.ShroomHelper/GradualChangeColorGradeTrigger.attributes.name.colorGrade=调色
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.timeFrom=起始时间
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.timeTo=结束时间
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.destroyOnLeave=离开时销毁

@@ -54,7 +54,6 @@ triggers.Kelper/NM.attributes.description.makeHittable=使实体无论会话 fla
 triggers.Kelper/NM.attributes.description.playTinkSound=使不受支持的实体被击中时播放钉子 tink 音效。
 triggers.Kelper/NM.attributes.name.uses=钉子命中次数
 triggers.Kelper/NM.attributes.description.uses=泡泡可被钉子击中的次数。\n0 次命中时表现与普通泡泡相同。\n设为 -1 时不设置命中计数器。
-entities.Kelper/NailHittableSprite.attributes.name.spritePath=贴图路径
 entities.Kelper/NailHittableSprite.attributes.name.animationSpeeds=动画速度
 entities.Kelper/NailHittableSprite.attributes.name.consumeSwing=消耗挥动
 entities.Kelper/NailHittableSprite.attributes.name.rebound=反弹
