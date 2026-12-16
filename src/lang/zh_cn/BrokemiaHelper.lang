@@ -24,7 +24,7 @@ entities.BrokemiaHelper/questionableFlagController.placements.description.contro
 entities.BrokemiaHelper/tallGrass.placements.description.grass=一排草贴图，玩家从中走过时会摇动。
 entities.BrokemiaHelper/theoRespawn.placements.description.respawn=玩家进入本房间时，会在距玩家最近的 theo 重生点生成一个 theo 水晶。
 entities.BrokemiaHelper/thornGrowers.placements.description.thornGrowers=程序化生成的高大荆棘植物。\n原型是 Rain World 中同名的植物。
-entities.BrokemiaHelper/trollStrawberry.placements.description.moon=不会被动收集、而是炸开消失的月亮莓。
+entities.BrokemiaHelper/trollStrawberry.placements.description.moon=不会被动收集、而是炸开消失的月莓。
 entities.BrokemiaHelper/trollStrawberry.placements.description.normal=不会被动收集、而是炸开消失的草莓。
 entities.BrokemiaHelper/trollStrawberry.placements.description.normal_winged=不会被动收集、而是炸开消失的带翼草莓。
 entities.BrokemiaHelper/universalAccelerator.placements.description.accelerator=玩家或抛接物接触后，以恒定速率将其加速。
@@ -191,7 +191,7 @@ entities.BrokemiaHelper/thornGrowers.attributes.description.thornMaxSpacing=刺�
 entities.BrokemiaHelper/thornGrowers.attributes.description.thornThickness=刺的粗细。
 entities.BrokemiaHelper/thornGrowers.attributes.description.thornDirection=刺从茎上伸出、朝上之前的角度（弧度）。
 entities.BrokemiaHelper/trollStrawberry.attributes.description.winged=玩家冲刺时，整蛊草莓会尝试垂直升出屏幕。
-entities.BrokemiaHelper/trollStrawberry.attributes.description.moon=让整蛊草莓渲染成月亮莓。\n与带翼或节点不兼容。
+entities.BrokemiaHelper/trollStrawberry.attributes.description.moon=让整蛊草莓渲染成月莓。\n与带翼或节点不兼容。
 entities.BrokemiaHelper/trollStrawberry.attributes.description.reappear=让整蛊草莓在玩家“收集”后重新出现。
 entities.BrokemiaHelper/universalAccelerator.attributes.description.acceleration=加速玩家的速度。
 entities.BrokemiaHelper/universalAccelerator.attributes.description.terminalVelocity=加速玩家时能达到的最大速度。

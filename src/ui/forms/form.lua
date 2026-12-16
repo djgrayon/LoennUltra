@@ -22,6 +22,10 @@ function forms.getFieldElement(name, value, options)
     local fieldType = options and options.fieldType or utils.typeof(value)
     local handler = forms.registeredFieldTypes[fieldType]
 
+    if not handler then
+        handler = forms.registeredFieldTypes[utils.typeof(value)]
+    end
+
     if handler then
         return handler.getElement(name, value, options)
 

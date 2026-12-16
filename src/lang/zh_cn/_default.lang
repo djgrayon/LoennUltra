@@ -3106,3 +3106,5 @@ triggers.default.attributes.name.xPhase=X 轴相位
 triggers.default.attributes.name.yLinear=Y 轴线性移动
 triggers.default.attributes.name.yPeriod=Y 轴周期
 triggers.default.attributes.name.yPhase=Y 轴相位
+entities.default.attributes.name.depthAdhering=深度附着
+triggers.default.attributes.name.depthAdhering=深度附着
