@@ -165,7 +165,12 @@ function triggers.triggerText(room, trigger)
 
     -- "Extended text": handlers may provide a short extra line that describes
     -- the trigger contents, it is drawn in parentheses below the name
-    if configs.editor.extendedTriggerText and handler._lonnExt_extendedText then
+    -- Old LoennExtended (whitelisted for compatibility) wraps triggers.triggerText and appends
+    -- _lonnExt_extendedText itself. Do not append it a second time while that wrapper is active.
+    local legacyExtendedTextWrapper = triggers.lonnExt_colorCodeTriggers ~= nil
+
+    if configs.editor.extendedTriggerText and handler._lonnExt_extendedText
+        and not legacyExtendedTextWrapper then
         local extendedText = utils.callIfFunction(handler._lonnExt_extendedText, trigger)
 
         if extendedText and extendedText ~= "" then
