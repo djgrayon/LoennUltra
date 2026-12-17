@@ -84,6 +84,8 @@ function love.conf(t)
 
     t.window.vsync = configs.graphics.vsync
 
+    t.window.highdpi = true
+
     -- Not used
     t.modules.audio = false
     t.modules.physics = false

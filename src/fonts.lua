@@ -86,7 +86,7 @@ local function loadFontFromPath(path, size, hinting)
         return nil
     end
 
-    local fontOk, loadedFont = pcall(love.graphics.newFont, fileData, size, hinting or "normal", 1)
+    local fontOk, loadedFont = pcall(love.graphics.newFont, fileData, size, hinting or "normal", love.graphics.getDPIScale())
 
     if not fontOk then
         fontPathFailures[path] = true
