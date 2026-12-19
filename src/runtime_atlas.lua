@@ -20,7 +20,8 @@ function textureAtlas.init()
     local layerCounts = {8, 4}
 
     for _, count in ipairs(layerCounts) do
-        local success, canvas = pcall(love.graphics.newCanvas, textureAtlas.width, textureAtlas.height, count, {type="array"})
+        -- Packing, quad viewports and scissor clears all use source pixels.
+        local success, canvas = pcall(love.graphics.newCanvas, textureAtlas.width, textureAtlas.height, count, {type = "array", dpiscale = 1})
 
         if success then
             textureAtlas.canvases = count
@@ -84,7 +85,7 @@ function textureAtlas.addAtlas(layer)
     local canvas = textureAtlas.canvasArray
 
     if atlasNumber > textureAtlas.canvases then
-        canvas = love.graphics.newCanvas(textureAtlas.width, textureAtlas.height)
+        canvas = love.graphics.newCanvas(textureAtlas.width, textureAtlas.height, {dpiscale = 1})
         layer = nil
     end
 
