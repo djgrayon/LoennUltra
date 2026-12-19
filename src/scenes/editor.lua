@@ -4,7 +4,6 @@ local config = require("utils.config")
 local persistence = require("persistence")
 local configs = require("configs")
 local mods = require("mods")
-local history = require("history")
 local sceneHandler = require("scene_handler")
 local drawing = require("utils.drawing")
 local languageRegistry = require("language_registry")
@@ -105,9 +104,7 @@ function editorScene:quit(arg)
         self.windowDataDevice.persistNow()
     end
 
-    if history.madeChanges then
-        sceneHandler.sendEvent("editorQuitWithChanges", arg)
-
+    if self.viewerState.requestQuit(arg) then
         return true
     end
 

@@ -263,6 +263,9 @@ local function saveMetadataCallback(formFields, side)
     local newMetadata = prepareSaveData(formData)
 
     side.meta = newMetadata
+    if side == loadedState.side then
+        history.madeChanges = true
+    end
 
     -- Unchanged tile XML/images do not need a full tileset reload and visible-room redraw.
     if celesteRender.customTilesetChanged(loadedState) then

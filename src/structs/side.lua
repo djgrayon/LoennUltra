@@ -99,6 +99,7 @@ function sideStruct.decodeTaskable(data, tasksTarget)
             local side = {}
             local mapResult = mapStruct.decode(data)
 
+            assert(type(mapResult) == "table" and type(mapResult.rooms) == "table", "Invalid decoded map")
             side.map = mapResult
 
             for i, v in ipairs(data.__children or {}) do
@@ -116,11 +117,14 @@ function sideStruct.decodeTaskable(data, tasksTarget)
     )
 
     tasks.waitFor(sideTask)
+    assert(sideTask.success and sideTask.result and sideTask.result.map, "Side decoding failed")
     tasks.update(sideTask.result)
 end
 
-function sideStruct.encode(side)
-    local res = mapStruct.encode(side.map)
+function sideStruct.encode(side, deferUpdate)
+    -- Capture rooms, styles and side metadata in one coroutine slice.
+    -- Only the detached binfile tree is read by the yielding binary writer.
+    local res = mapStruct.encode(side.map, deferUpdate)
 
     local extraNames = {}
 
@@ -142,30 +146,16 @@ end
 function sideStruct.encodeTaskable(side, tasksTarget)
     local sideTask = tasks.newTask(
         function(task)
-            local mapResult = mapStruct.encode(side.map)
-
-            local extraNames = {}
-
-            for k in pairs(side) do
-                if not encoderBlacklist[k] then
-                    table.insert(extraNames, k)
-                end
-            end
-
-            table.sort(extraNames)
-
-            for _, k in ipairs(extraNames) do
-                table.insert(mapResult.__children, binfileify(k, side[k]))
-            end
-
-            tasks.update(mapResult)
+            tasks.update(sideStruct.encode(side, true))
         end,
         nil,
         tasksTarget
     )
 
     tasks.waitFor(sideTask)
+    assert(sideTask.success and sideTask.result and sideTask.result.__name == "Map", "Side encoding failed")
     tasks.update(sideTask.result)
+    return sideTask.result
 end
 
 return sideStruct

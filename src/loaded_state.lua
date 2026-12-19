@@ -154,7 +154,10 @@ function state.setLayerName(layer, name)
         side.editorInformation.layerNames = {}
     end
 
-    side.editorInformation.layerNames[layer] = name
+    if side.editorInformation.layerNames[layer] ~= name then
+        side.editorInformation.layerNames[layer] = name
+        history.madeChanges = true
+    end
 end
 
 -- Calls before save functions
@@ -162,10 +165,24 @@ function state.defaultBeforeSaveCallback(filename, state)
     return saveSanitizers.beforeSave(filename, state)
 end
 
--- Updates state filename and flags history with no changes
+-- Custom callbacks also delegate to the default handler with its original
+-- two arguments. Scope the request to that synchronous callback.
+local completingSave
+local lastAppliedSave = 0
+
 function state.defaultAfterSaveCallback(filename, state)
+    local request = completingSave
+    if request then
+        if request.side ~= state.side or request.sequence < lastAppliedSave then
+            return
+        end
+        lastAppliedSave = request.sequence
+    end
+
     state.filename = filename
-    history.madeChanges = false
+    if not request or request.revision == history.revision then
+        history.madeChanges = false
+    end
 
     return saveSanitizers.afterSave(filename, state)
 end
@@ -174,232 +191,351 @@ function state.defaultVerifyErrorCallback(filename)
     sceneHandler.sendEvent("editorMapVerificationFailed", filename)
 
     filesystem.remove(filename)
-
-    -- Release the save lock. Otherwise every later save for this map would
-    -- queue behind a flag that never gets cleared (only mapSaveSuccess /
-    -- mapSaveFailed clear it, and neither runs on a verification failure).
-    local originalFilename = filename:gsub("%.saving$", "")
-
-    state.currentSaves = state.currentSaves or {}
-    state.currentSaves[originalFilename] = nil
-    state.currentSaves[filename] = nil
 end
 
--- Check that the target file can be loaded again
-function state.verifyFile(filename, successCallback, errorCallback)
-    errorCallback = errorCallback or state.defaultVerifyErrorCallback
-    tasks.newTask(
-        (-> filename and mapcoder.decodeFile(filename)),
-        function(binTask)
-            if binTask.success and binTask.result then
-                tasks.newTask(
-                    (-> sideStruct.decodeTaskable(binTask.result)),
-                    function(decodeTask)
-                        if decodeTask.success then
-                            successCallback()
-                        else
-                            errorCallback(filename)
-                        end
-                    end
-                )
-
-            else
-                errorCallback(filename)
-            end
+local function decodeFile(filename, successCallback, errorCallback, verifying)
+    tasks.newTask(function()
+        local data = mapcoder.decodeFile(filename)
+        assert(type(data) == "table" and data.__name, "Invalid map data")
+        if verifying then
+            assert(data.__name == "Map", "Invalid saved map root")
         end
-    )
+        sideStruct.decodeTaskable(data)
+    end, function(task)
+        local side = task.result
+        if task.success and type(side) == "table" and type(side.map) == "table" and type(side.map.rooms) == "table" then
+            successCallback(side)
+        else
+            errorCallback(filename)
+        end
+    end)
+end
+
+function state.verifyFile(filename, successCallback, errorCallback)
+    decodeFile(filename, function()
+        successCallback()
+    end, errorCallback or state.defaultVerifyErrorCallback, true)
 end
 
 function state.getTemporaryFilename(filename)
     return filename .. ".saving"
 end
 
-function state.loadFile(filename, roomName, afterLoad)
-    if not filename then
+-- Native dialogs can complete out of order on platforms using NFD threads.
+-- Manual file actions supersede older choices, automatic backups do not.
+local fileAction = 0
+
+local function beginFileAction()
+    fileAction += 1
+    return fileAction
+end
+
+-- A newer transition supersedes any older prompt or deferred action. Keep
+-- editing enabled while writes drain and abandon the action on a newer edit.
+local function resumeTransition()
+    local transition = state.transition
+    if not transition or not transition.ready or next(state.currentSaves) then
         return
     end
 
+    state.transition = nil
+    if transition.side == state.side and transition.revision == history.revision then
+        transition.action()
+    end
+end
+
+local function requestTransition(action, event, ...)
+    beginFileAction()
+    state.transition = {side = state.side, revision = history.revision, action = action}
     if history.madeChanges then
-        sceneHandler.sendEvent("editorLoadWithChanges", state.filename, filename)
+        sceneHandler.sendEvent(event, ...)
+    else
+        state.transition.ready = true
+        resumeTransition()
+    end
+end
 
+function state.confirmTransition(transition, choice)
+    if not transition or transition ~= state.transition or transition.side ~= state.side then
         return
     end
 
-    -- Check for temporary save exists
+    transition.revision = history.revision
+    if choice == "save" then
+        transition.saving = true
+        state.saveCurrentMap(function(filename, owner)
+            state.defaultAfterSaveCallback(filename, owner)
+            if transition == state.transition then
+                if history.madeChanges then
+                    state.transition = nil
+                else
+                    transition.ready = true
+                end
+            end
+        end)
+    elseif choice == "discard" then
+        transition.ready = true
+        resumeTransition()
+    else
+        state.transition = nil
+    end
+end
+
+function state.requestQuit(arg)
+    if history.madeChanges or next(state.currentSaves) then
+        requestTransition(function()
+            history.madeChanges = false
+            love.event.quit(arg)
+        end, "editorQuitWithChanges", arg)
+        return true
+    end
+end
+
+local function loadFile(filename, roomName, afterLoad)
+    local function failed()
+        sceneHandler.changeScene("Editor")
+        sceneHandler.sendEvent("editorMapLoadFailed", filename)
+    end
+
+    -- Transitions drain active writers before consulting recovery files.
     local temporaryFilename = state.getTemporaryFilename(filename)
-    local targetInfo = filesystem.pathAttributes(filename)
-    local temporaryInfo = filesystem.pathAttributes(temporaryFilename)
-
-    if temporaryInfo and not targetInfo then
-        -- Temporary exists but not our actual target, move temporary as actual
-        filesystem.rename(temporaryFilename, filename)
-
-    elseif temporaryInfo and targetInfo then
-        -- Both exists, delete temporary
-        filesystem.remove(temporaryFilename)
+    if filesystem.isFile(temporaryFilename) then
+        if not filesystem.pathAttributes(filename) then
+            if not filesystem.rename(temporaryFilename, filename) then
+                failed()
+                return
+            end
+        else
+            filesystem.remove(temporaryFilename)
+        end
     end
 
     sceneHandler.changeScene("Loading")
-
-    -- Label layout caches belong to the map that was loaded before
     require("trigger_text").clearCache()
 
-    tasks.newTask(
-        (-> filename and mapcoder.decodeFile(filename)),
-        function(binTask)
-            if binTask.success and binTask.result then
-                tasks.newTask(
-                    (-> sideStruct.decodeTaskable(binTask.result)),
-                    function(decodeTask)
-                        updateSideState(decodeTask.result, roomName, filename, "editorMapLoaded")
-
-                        if afterLoad then
-                            afterLoad(filename)
-                        end
-                    end
-                )
-
-            else
-                sceneHandler.changeScene("Editor")
-
-                sceneHandler.sendEvent("editorMapLoadFailed", filename)
-            end
+    decodeFile(filename, function(side)
+        updateSideState(side, roomName, filename, "editorMapLoaded")
+        if afterLoad then
+            afterLoad(filename)
         end
-    )
+    end, failed)
 end
 
--- Prevent overlapping saves, add data to reschedule after current save is finished
--- Any new save while we already have a queued save is considered obsolete, only the latest save matters
-local function queueDelayedSave(...)
-    local arguments = {...}
-    local filename = arguments[1]
-
-    state.pendingSaves[filename] = arguments
-end
-
-local function resumeQueuedSave(filename)
-    if state.pendingSaves[filename] then
-        state.saveFile(unpack(state.pendingSaves[filename]))
-
-        state.pendingSaves[filename] = nil
+function state.loadFile(filename, roomName, afterLoad)
+    if filename then
+        requestTransition(function()
+            loadFile(filename, roomName, afterLoad)
+        end, "editorLoadWithChanges", state.filename, filename)
     end
 end
 
-local function mapSaveSuccess(filename)
-    local fromBackup = filename ~= state.filename
+local startSave
+local saveSequence = 0
 
-    state.currentSaves[filename] = nil
+-- A task callback runs outside the scheduler's protected coroutine. Keep
+-- plugin callbacks and event handlers from stranding a lock or a queue.
+local function protectedCall(callback, ...)
+    local ok, result = pcall(callback, ...)
+    if not ok then
+        logging.warning("Save failed: " .. tostring(result))
+    end
+    return ok, result
+end
 
-    if not fromBackup then
+local function notifySaved(request)
+    local filename = request.filename
+    if request.side == state.side and filename == state.filename then
         addToRecentFiles(filename)
         sceneHandler.sendEvent("editorMapSaved", filename)
     end
-
-    resumeQueuedSave(filename)
 end
 
-local function mapSaveFailed(filename)
+local function finishSave(request, event)
+    local filename = request.filename
+    if state.currentSaves[filename] ~= request then
+        return
+    end
+
+    if request.staging then
+        local ok, removed = protectedCall(filesystem.remove, request.temporary)
+        if not ok or not removed then
+            logging.warning("Could not remove save stage: " .. request.temporary)
+        end
+    end
+
+    if event == "editorMapSaved" and request.side == state.side and request.after then
+        completingSave = request
+        local ok = protectedCall(request.after, filename, state)
+        completingSave = nil
+        if not ok then
+            event = "editorMapSaveFailed"
+        end
+    end
+
+    -- Keep the slot reserved through callbacks. Reentrant saves join the
+    -- same queue. Never replay queued work after a failure or interruption.
+    local success = event == "editorMapSaved"
+    if request.backupComplete then
+        protectedCall(request.backupComplete, success)
+    end
+    if success and not request.backupComplete then
+        protectedCall(notifySaved, request)
+    elseif not success then
+        if not request.backupComplete and state.transition and (state.transition.ready or state.transition.saving) then
+            state.transition = nil
+        end
+        local path = event == "editorMapVerificationFailed" and state.getTemporaryFilename(filename) or filename
+        protectedCall(sceneHandler.sendEvent, event, path)
+    end
+
+    local pending = state.pendingSaves[filename]
+    state.pendingSaves[filename] = nil
     state.currentSaves[filename] = nil
-
-    sceneHandler.sendEvent("editorMapSaveFailed", filename)
-    resumeQueuedSave(filename)
+    if success and pending then
+        startSave(pending)
+    end
+    resumeTransition()
 end
 
-local function saveFileUnsafe(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
-    if filename and state.side then
-        if addExtIfMissing ~= false and filesystem.fileExtension(filename) ~= "bin" then
-            filename ..= ".bin"
+local function replaceSave(request)
+    local ok, replaced, message = pcall(filesystem.replace, request.temporary, request.path)
+    if not ok or not replaced then
+        logging.warning("Save replacement failed: " .. tostring(message or replaced))
+        finishSave(request, "editorMapSaveFailed")
+        return
+    end
+
+    request.staging = false
+    finishSave(request, "editorMapSaved")
+end
+
+local function runSave(request)
+    local filename = request.filename
+    local stale = not request.backupComplete and request.side ~= state.side
+    if stale or (request.before and not request.before(filename, state)) then
+        finishSave(request, "editorMapSaveInterrupted")
+        return
+    end
+
+    local directory = filesystem.dirname(request.path)
+    if directory then
+        assert(filesystem.mkpath(directory))
+    end
+    request.temporary = state.getTemporaryFilename(request.path)
+
+    tasks.newTask(function()
+        local data = sideStruct.encodeTaskable(request.side)
+        assert(data and data.__name == "Map", "Missing encoded map")
+
+        -- Check ownership immediately before opening, after the binary
+        -- encoder's yields. Only loadFile may recover an existing stage.
+        assert(mapcoder.encodeFile(request.temporary, data, nil, function(path, mode)
+            local existing = filesystem.linkAttributes(path)
+            assert(not existing, "Save stage already exists: " .. path)
+            local file, message = io.open(path, mode)
+            request.staging = file ~= nil
+            return file, message
+        end))
+    end, function(task)
+        if not task.success then
+            finishSave(request, "editorMapSaveFailed")
+        elseif not request.verify then
+            replaceSave(request)
+        else
+            local ok = protectedCall(state.verifyFile, request.temporary, function()
+                replaceSave(request)
+            end, function()
+                finishSave(request, "editorMapVerificationFailed")
+            end)
+            if not ok then
+                finishSave(request, "editorMapVerificationFailed")
+            end
         end
+    end)
+end
 
-        -- Check if we are already saving, queue save and delay this
-        if state.currentSaves[filename] then
-            queueDelayedSave(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
+-- Freeze relative paths at request time. Keep the caller's spelling for
+-- callbacks, recent files and the public registry.
+local windows = utils.getOS() == "Windows"
 
+local function savePath(filename)
+    if windows then
+        filename = filename:gsub("/", "\\")
+        if filename:match("^%a:") or filename:sub(1, 1) == "\\" then
+            return filename
+        end
+    elseif filename:sub(1, 1) == "/" then
+        return filename
+    end
+
+    return filesystem.joinpath(filesystem.currentDirectory(), filename)
+end
+
+local function sameDestination(a, b)
+    if windows then
+        return filesystem.windowsPathKey and filesystem.windowsPathKey(a) == filesystem.windowsPathKey(b)
+    end
+
+    -- The directory survives replacement, the destination inode does not.
+    -- stat resolves dot components and parent links without changing cwd.
+    local nameA, nameB = filesystem.filename(a), filesystem.filename(b)
+    if nameA == nameB then
+        local left = filesystem.pathAttributes(filesystem.dirname(a))
+        local right = filesystem.pathAttributes(filesystem.dirname(b))
+        return left and right and left.dev == right.dev and left.ino == right.ino
+    elseif nameA and nameB and nameA:lower() == nameB:lower() then
+        -- Case sensitivity depends on the volume. Check existing entries.
+        local left, right = filesystem.linkAttributes(a), filesystem.linkAttributes(b)
+        return left and right and left.dev == right.dev and left.ino == right.ino
+    end
+
+    return false
+end
+
+startSave = function(request)
+    local filename = request.filename
+    request.path = request.path or savePath(filename)
+    for key, active in pairs(state.currentSaves) do
+        if key == filename or sameDestination(active.path, request.path) then
+            if request.backupComplete then
+                request.backupComplete(false)
+            else
+                -- Coalesce aliases in the active writer's pending slot.
+                state.pendingSaves[key] = request
+            end
+            return
+        end
+    end
+
+    state.currentSaves[filename] = request
+    if not protectedCall(runSave, request) then
+        finishSave(request, "editorMapSaveFailed")
+    end
+end
+
+-- Backups share persistence and verification, never editor save callbacks.
+function state.saveBackup(filename, side, onComplete)
+    startSave({filename = filename, side = side, verify = true, backupComplete = onComplete})
+end
+
+-- The warning is raised synchronously by the before-save sanitizer. The
+-- interrupted attempt releases its slot as usual. Only Yes can resume it.
+function state.vanillaSaveRetry(filename)
+    local request = state.currentSaves[filename]
+    local transition = state.transition
+
+    return function()
+        if not request or request.action ~= fileAction or request.side ~= state.side
+            or request.revision ~= history.revision then
             return
         end
 
-        state.currentSaves[filename] = true
-        if afterSaveCallback ~= false then
-            afterSaveCallback = afterSaveCallback or state.defaultAfterSaveCallback
+        beginFileAction()
+        if transition and transition.saving then
+            state.transition = transition
         end
-
-        if beforeSaveCallback ~= false then
-            beforeSaveCallback = beforeSaveCallback or state.defaultBeforeSaveCallback
-
-            local callbackResult = beforeSaveCallback(filename, state)
-
-            if not callbackResult then
-                sceneHandler.sendEvent("editorMapSaveInterrupted", filename)
-
-                state.currentSaves[filename] = false
-
-                return false
-            end
-        end
-
-        local temporaryFilename = state.getTemporaryFilename(filename)
-
-        -- Don't need temporary filename if we don't verify the map
-        if verifyMap == false then
-            temporaryFilename = filename
-        end
-
-        local mkpathOk, mkpathResult = pcall(filesystem.mkpath, filesystem.dirname(temporaryFilename))
-
-        if not mkpathOk or not mkpathResult then
-            logging.warning(string.format("Failed to prepare save directory: %s", tostring(mkpathResult)))
-
-            mapSaveFailed(filename)
-
-            return
-        end
-
-        tasks.newTask(
-            (-> sideStruct.encodeTaskable(state.side)),
-            function(encodeTask)
-                if encodeTask.success and encodeTask.result then
-                    tasks.newTask(
-                        (-> mapcoder.encodeFile(temporaryFilename, encodeTask.result)),
-                        function(binTask)
-                            if binTask.success then
-                                if verifyMap ~= false then
-                                    state.verifyFile(temporaryFilename, function()
-                                        local targetExists = filesystem.pathAttributes(filename) ~= nil
-                                        local removed = (not targetExists) or (filesystem.remove(filename) ~= nil)
-                                        local renamed = removed and (filesystem.rename(temporaryFilename, filename) ~= nil)
-
-                                        if not renamed then
-                                            mapSaveFailed(filename)
-
-                                            return
-                                        end
-
-                                        if afterSaveCallback then
-                                            afterSaveCallback(filename, state)
-                                        end
-
-                                        mapSaveSuccess(filename)
-                                    end)
-
-                                else
-                                    if afterSaveCallback then
-                                        afterSaveCallback(filename, state)
-                                    end
-
-                                    mapSaveSuccess(filename)
-                                end
-
-                            else
-                                mapSaveFailed(filename)
-                            end
-                        end
-                    )
-
-                else
-                    mapSaveFailed(filename)
-                end
-            end
-        )
+        request.before = false
+        startSave(request)
     end
 end
 
@@ -408,21 +544,21 @@ function state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtI
         return
     end
 
-    local safeFilename = filename
-
-    if addExtIfMissing ~= false and filesystem.fileExtension(safeFilename) ~= "bin" then
-        safeFilename ..= ".bin"
+    if addExtIfMissing ~= false and filesystem.fileExtension(filename) ~= "bin" then
+        filename ..= ".bin"
     end
 
-    local ok, err = pcall(saveFileUnsafe, filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing, verifyMap)
-
-    if not ok then
-        logging.warning(string.format("Save failed: %s", tostring(err)))
-
-        if state.currentSaves[safeFilename] then
-            mapSaveFailed(safeFilename)
-        end
-    end
+    saveSequence += 1
+    startSave({
+        filename = filename,
+        side = state.side,
+        revision = history.revision,
+        sequence = saveSequence,
+        action = beginFileAction(),
+        before = beforeSaveCallback == nil and state.defaultBeforeSaveCallback or beforeSaveCallback,
+        after = afterSaveCallback == nil and state.defaultAfterSaveCallback or afterSaveCallback,
+        verify = verifyMap ~= false
+    })
 end
 
 function state.selectItem(item, add)
@@ -487,25 +623,29 @@ function state.openMap()
         targetDirectory = filesystem.dirname(state.filename)
     end
 
-    filesystem.openDialog(targetDirectory, "bin", state.loadFile)
+    local side = state.side
+    local action = beginFileAction()
+    filesystem.openDialog(targetDirectory, "bin", function(filename)
+        if action == fileAction and side == state.side then
+            state.loadFile(filename)
+        end
+    end)
 end
 
 function state.newMap()
-    if history.madeChanges then
-        sceneHandler.sendEvent("editorNewMapWithChanges")
-
-        return
-    end
-
-    local newSide = sideStruct.decode({})
-
-    updateSideState(newSide, nil, nil, "editorMapNew")
+    requestTransition(function()
+        updateSideState(sideStruct.decode({}), nil, nil, "editorMapNew")
+    end, "editorNewMapWithChanges")
 end
 
 function state.saveAsCurrentMap(afterSaveCallback, beforeSaveCallback, addExtIfMissing)
     if state.side then
+        local side = state.side
+        local action = beginFileAction()
         filesystem.saveDialog(state.filename, "bin", function(filename)
-            state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing)
+            if action == fileAction and side == state.side then
+                state.saveFile(filename, afterSaveCallback, beforeSaveCallback, addExtIfMissing)
+            end
         end)
     end
 end
@@ -703,6 +843,8 @@ state.showRoomBorders = true
 state.showRoomBackground = true
 
 function state.doCloseMap()
+    beginFileAction()
+    state.transition = nil
     local celesteRender = require("celeste_render")
 
     celesteRender.invalidateRoomCache()
@@ -745,13 +887,7 @@ function state.closeMap()
         return
     end
 
-    if history.madeChanges then
-        sceneHandler.sendEvent("editorQuitWithChanges", { closeMap = true })
-
-        return
-    end
-
-    state.doCloseMap()
+    requestTransition(state.doCloseMap, "editorQuitWithChanges", {closeMap = true})
 end
 
 return state

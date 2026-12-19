@@ -13,9 +13,8 @@ backups.lastBackup = 0
 local timestampFormat = "%Y-%m-%d %H-%M-%S"
 local timestampPattern = "(%d%d%d%d)-(%d%d)-(%d%d) (%d%d)-(%d%d)-(%d%d)"
 
-local function saveCallback(filename)
-    logging.debug(string.format("Created map backup to '%s'", filename))
-end
+local inProgress = {}
+local backedUpRevision = setmetatable({}, {__mode = "k"})
 
 function backups.getBackupMapName(side)
     side = side or loadedState.side
@@ -26,7 +25,7 @@ function backups.getBackupMapName(side)
         local hasPackageName = mapName and #mapName > 0
 
         if not hasPackageName then
-            if loadedState.filename then
+            if side == loadedState.side and loadedState.filename then
                 mapName = utils.filename(utils.stripExtension(loadedState.filename))
 
             else
@@ -49,12 +48,12 @@ function backups.getBackupPath(side)
 end
 
 local function findOldestBackup(fileInformations)
-    local oldestTimestamp = math.huge
+    local oldestTimestamp, oldestSequence = math.huge, math.huge
     local oldestFilename
 
     for filename, info in pairs(fileInformations) do
-        if info.created < oldestTimestamp then
-            oldestTimestamp = info.created
+        if info.created < oldestTimestamp or (info.created == oldestTimestamp and info.sequence < oldestSequence) then
+            oldestTimestamp, oldestSequence = info.created, info.sequence
             oldestFilename = filename
         end
     end
@@ -75,8 +74,8 @@ local function getTimeFromFilename(filename)
     return os.time({year=year, month=month, day=day, hour=hour, min=minute, sec=second})
 end
 
-function backups.cleanupBackups(side)
-    local backupFilenames = backups.getMapBackups(side)
+function backups.cleanupBackups(side, path)
+    local backupFilenames = backups.getMapBackups(side, path)
     local backupCount = #backupFilenames
     local maximumBackups = configs.backups.maximumFiles
 
@@ -86,7 +85,8 @@ function backups.cleanupBackups(side)
         for _, filename in ipairs(backupFilenames) do
             fileInformations[filename] = {
                 filename = filename,
-                created = getTimeFromFilename(filename)
+                created = getTimeFromFilename(filename),
+                sequence = tonumber(filename:match("_(%d+)%.bin$")) or 0
             }
         end
 
@@ -109,9 +109,9 @@ function backups.cleanupBackups(side)
     end
 end
 
-function backups.getMapBackups(side)
+function backups.getMapBackups(side, path)
     local filenames = {}
-    local backupPath = backups.getBackupPath(side)
+    local backupPath = path or backups.getBackupPath(side)
 
     if backupPath then
         -- utils.getFilenames only works on mounted paths
@@ -130,18 +130,54 @@ function backups.getMapBackups(side)
     return filenames
 end
 
-function backups.createBackup(side, lastChange)
-    local backupPath = backups.getBackupPath(side)
+-- Preserve the usual timestamp name. Additional successful writes in that
+-- second are distinct retention entries, ordered by their numeric suffix.
+local lastSecond
+local sequences = {}
 
-    if backupPath then
-        local timestamp = os.date(timestampFormat, os.time())
-        local filename = utils.joinpath(backupPath, timestamp .. ".bin")
-
-        backups.lastBackup = os.time()
-
-        loadedState.saveFile(filename, saveCallback, false)
-        backups.cleanupBackups(side)
+local function nextBackupFilename(path, timestamp)
+    if timestamp ~= lastSecond then
+        lastSecond, sequences = timestamp, {}
     end
+
+    local sequence = sequences[path] or 0
+    local filename
+    repeat
+        local suffix = sequence == 0 and "" or "_" .. sequence
+        filename = utils.joinpath(path, timestamp .. suffix .. ".bin")
+        sequence += 1
+    until not lfs.symlinkattributes(filename) and not loadedState.currentSaves[filename]
+
+    sequences[path] = sequence
+    return filename
+end
+
+function backups.createBackup(side, lastChange)
+    side = side or loadedState.side
+    if not side or inProgress[side] then
+        return
+    end
+
+    local backupPath = backups.getBackupPath(side)
+    local timestamp = os.date(timestampFormat, os.time())
+    local filename = nextBackupFilename(backupPath, timestamp)
+    local revision = side == loadedState.side and history.revision
+    local changed = lastChange or history.lastChange
+
+    inProgress[side] = true
+    loadedState.saveBackup(filename, side, function(success)
+        inProgress[side] = nil
+        if success then
+            if revision then
+                backedUpRevision[side] = revision
+                if side == loadedState.side then
+                    backups.lastBackup = changed
+                end
+            end
+            logging.debug(string.format("Created map backup to '%s'", filename))
+            backups.cleanupBackups(side, backupPath)
+        end
+    end)
 end
 
 function backups.createBackupDevice()
@@ -163,7 +199,7 @@ function backups.createBackupDevice()
             device.backupRate = configs.backups.backupRate
 
             if configs.backups.enabled then
-                if history.lastChange > backups.lastBackup then
+                if history.lastChange > 0 and backedUpRevision[loadedState.side] ~= history.revision then
                     backups.createBackup(loadedState.side, history.lastChange)
                 end
             end

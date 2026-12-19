@@ -10,7 +10,7 @@ function sanitizer.beforeSave(filename)
         local vanillaMapsFolder = utils.joinpath(fileLocations.getCelesteDir(), "Content", "Maps")
 
         if utils.startsWith(filename, vanillaMapsFolder) then
-            sceneHandler.sendEvent("saveSanitizerVanillaMapWarning")
+            sceneHandler.sendEvent("saveSanitizerVanillaMapWarning", filename)
 
             return false
         end

@@ -414,11 +414,19 @@ local function transfer(modFolder, modName, transferPath)
         "Transfer Used Decals: copied %d files (%d groups), reused %d files (%d groups) in 'Graphics/Atlases/Gameplay/decals/%s'.",
         copied, copiedGroups, reused, reusedGroups, transferPath))
 
+    if require("loaded_state").map == map then
+        require("history").madeChanges = true
+    end
+
     -- Same as Ctrl+F5: save the map first, then reload atlases/mods so the newly copied textures
     -- are picked up
     require("ui").runLate(function()
         local loadedState = require("loaded_state")
         local debugUtils = require("debug_utils")
+
+        if loadedState.map ~= map then
+            return
+        end
 
         if not loadedState.filename then
             debugUtils.reloadEverything()

@@ -55,7 +55,7 @@ function mapStruct.decode(data)
     return map
 end
 
-function mapStruct.encode(map)
+function mapStruct.encode(map, deferUpdate)
     local res = {}
 
     res.__name = "Map"
@@ -88,7 +88,9 @@ function mapStruct.encode(map)
             __children = children
         })
 
-        tasks.yield()
+        if not deferUpdate then
+            tasks.yield()
+        end
     end
 
     local style = {
@@ -108,7 +110,9 @@ function mapStruct.encode(map)
 
     table.insert(res.__children, style)
 
-    tasks.update(res)
+    if not deferUpdate then
+        tasks.update(res)
+    end
 
     return res
 end

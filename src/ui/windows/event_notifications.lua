@@ -4,7 +4,6 @@ local ui = require("ui")
 local uiElements = require("ui.elements")
 local uiUtils = require("ui.utils")
 
-local history = require("history")
 local loadedState = require("loaded_state")
 local languageRegistry = require("language_registry")
 local mapItemUtils = require("map_item_utils")
@@ -51,7 +50,8 @@ function notificationHandlers:saveSanitizerDependenciesMissing(missingMods, used
     )
 end
 
-function notificationHandlers:saveSanitizerVanillaMapWarning()
+function notificationHandlers:saveSanitizerVanillaMapWarning(filename)
+    local retry = loadedState.vanillaSaveRetry(filename)
     local language = languageRegistry.getLanguage()
 
     notifications.notify(
@@ -60,10 +60,8 @@ function notificationHandlers:saveSanitizerVanillaMapWarning()
                 uiElements.label(tostring(language.ui.notifications.saveSanitizerVanillaMapWarning)),
                 uiElements.row({
                     uiElements.button(tostring(language.ui.button.yes), function()
-                        loadedState.saveCurrentMap(function(...)
-                            loadedState.defaultAfterSaveCallback(...)
-                            popup:close()
-                        end, false)
+                        popup:close()
+                        retry()
                     end),
                     uiElements.button(tostring(language.ui.button.no), function()
                         popup:close()
@@ -171,111 +169,48 @@ function notificationHandlers:editorMapMissingDependencies(missing)
     notifications.notify(message, -1)
 end
 
--- TODO - Move over to modal when those are implemented
-function notificationHandlers:editorQuitWithChanges(quitArg)
+local function confirmTransition(message, saveLabel, discardLabel)
+    local transition = loadedState.transition
     local language = languageRegistry.getLanguage()
-    local closingMap = type(quitArg) == "table" and quitArg.closeMap and true or false
 
     notifications.notify(function(popup)
-        local function finish()
-            if closingMap then
-                loadedState.doCloseMap()
+        local function button(label, choice)
+            return uiElements.button(tostring(label), function()
                 popup:close()
-
-            else
-                love.event.quit(quitArg)
-            end
+                loadedState.confirmTransition(transition, choice)
+            end)
         end
 
-        local notificationLanguage = language.ui.notifications
-        local messageKey = closingMap and notificationLanguage.editorCloseMapWithChanges or notificationLanguage.editorQuitWithChanges
-        local saveButtonKey = closingMap and notificationLanguage.editorSaveAndClose or notificationLanguage.editorSaveAndQuit
-        local discardButtonKey = closingMap and language.ui.button.close or language.ui.button.quit
-
         return uiElements.column({
-            uiElements.label(tostring(messageKey)),
+            uiElements.label(tostring(message)),
             uiElements.row({
-                uiElements.button(tostring(saveButtonKey), function()
-                    loadedState.saveCurrentMap(function(filename)
-                        loadedState.defaultAfterSaveCallback(filename, loadedState)
-
-                        finish()
-                    end)
-                end),
-                uiElements.button(tostring(discardButtonKey), function()
-                    -- Update history to think we have no changes
-                    history.madeChanges = false
-
-                    finish()
-                end),
-                uiElements.button(tostring(language.ui.button.cancel), function()
-                    popup:close()
-                end),
+                button(saveLabel, "save"),
+                button(discardLabel, "discard"),
+                button(language.ui.button.cancel, "cancel")
             })
         })
-    end, -1)
+    end, -1, {clearSameTag = true, tag = "documentTransition"})
 end
 
--- TODO - Move over to modal when those are implemented
+function notificationHandlers:editorQuitWithChanges(quitArg)
+    local ui = languageRegistry.getLanguage().ui
+    local closing = type(quitArg) == "table" and quitArg.closeMap
+
+    confirmTransition(
+        closing and ui.notifications.editorCloseMapWithChanges or ui.notifications.editorQuitWithChanges,
+        closing and ui.notifications.editorSaveAndClose or ui.notifications.editorSaveAndQuit,
+        closing and ui.button.close or ui.button.quit
+    )
+end
+
 function notificationHandlers:editorLoadWithChanges(currentFile, filename)
-    local language = languageRegistry.getLanguage()
-
-    notifications.notify(function(popup)
-        return uiElements.column({
-            uiElements.label(tostring(language.ui.notifications.editorLoadWithChanges)),
-            uiElements.row({
-                uiElements.button(tostring(language.ui.notifications.editorSaveFirst), function()
-                    loadedState.saveCurrentMap(function(previousFilename)
-                        loadedState.defaultAfterSaveCallback(previousFilename, loadedState)
-
-                        loadedState.loadFile(filename)
-                        popup:close()
-                    end)
-                end),
-                uiElements.button(tostring(language.ui.notifications.editorDiscardChanges), function()
-                    -- Update history to think we have no changes
-                    history.madeChanges = false
-
-                    loadedState.loadFile(filename)
-                    popup:close()
-                end),
-                uiElements.button(tostring(language.ui.button.cancel), function()
-                    popup:close()
-                end),
-            })
-        })
-    end, -1)
+    local labels = languageRegistry.getLanguage().ui.notifications
+    confirmTransition(labels.editorLoadWithChanges, labels.editorSaveFirst, labels.editorDiscardChanges)
 end
 
--- TODO - Move over to modal when those are implemented
 function notificationHandlers:editorNewMapWithChanges()
-    local language = languageRegistry.getLanguage()
-
-    notifications.notify(function(popup)
-        return uiElements.column({
-            uiElements.label(tostring(language.ui.notifications.editorNewWithChanges)),
-            uiElements.row({
-                uiElements.button(tostring(language.ui.notifications.editorSaveFirst), function()
-                    loadedState.saveCurrentMap(function(previousFilename)
-                        loadedState.defaultAfterSaveCallback(previousFilename, loadedState)
-
-                        loadedState.newMap()
-                        popup:close()
-                    end)
-                end),
-                uiElements.button(tostring(language.ui.notifications.editorDiscardChanges), function()
-                    -- Update history to think we have no changes
-                    history.madeChanges = false
-
-                    loadedState.newMap()
-                    popup:close()
-                end),
-                uiElements.button(tostring(language.ui.button.cancel), function()
-                    popup:close()
-                end),
-            })
-        })
-    end, -1)
+    local labels = languageRegistry.getLanguage().ui.notifications
+    confirmTransition(labels.editorNewWithChanges, labels.editorSaveFirst, labels.editorDiscardChanges)
 end
 
 -- TODO - Move over to modal when those are implemented
