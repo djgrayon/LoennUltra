@@ -552,7 +552,7 @@ function smartDrawingBatch.createGridCanvasBatch(default, width, height, cellWid
     res._cellHeight = cellHeight
     res._ignoreSettingSameValue = ignoreSettingSameValue
     res._matrix = matrix.filled(default, width, height)
-    res._canvas = love.graphics.newCanvas(math.max(width * 8, 1), math.max(height * 8, 1))
+    res._canvas = love.graphics.newCanvas(math.max(width * 8, 1), math.max(height * 8, 1), {dpiscale = 1})
 
     -- Two different tables to increase the amount of assumptions we can make
     res._dirtyScissorCells = {}

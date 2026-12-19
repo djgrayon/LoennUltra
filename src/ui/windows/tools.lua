@@ -2278,7 +2278,8 @@ local function drawableToCanvasPreview(drawable, room, layer, entity)
     local size = math.min(512, math.max(96, math.ceil(extent * 2)))
 
     local drawn, canvas = pcall(function()
-        local target = love.graphics.newCanvas(size, size)
+        -- The alpha scan below uses the same coordinates as the cropped quad.
+        local target = love.graphics.newCanvas(size, size, {dpiscale = 1})
         local previousCanvas = love.graphics.getCanvas()
 
         love.graphics.setCanvas(target)

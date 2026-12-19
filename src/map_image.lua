@@ -90,7 +90,7 @@ function mapImageGenerator.getMapImageData(map)
 
             local canvasSuccess, canvasOrError = pcall(love.graphics.newCanvas,
                 math.max(1, math.floor(tileWidth * resolutionScale)),
-                math.max(1, math.floor(tileHeight * resolutionScale)))
+                math.max(1, math.floor(tileHeight * resolutionScale)), {dpiscale = 1})
 
             if not canvasSuccess then
                 celesteRender.invalidateRoomCache()

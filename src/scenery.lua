@@ -22,7 +22,7 @@ function scenery.getSceneryTiles(force)
         local realWidth = spriteMeta.realWidth
         local realHeight = spriteMeta.realHeight
         local sceneryWidth, sceneryHeight = math.ceil(realWidth / 8), math.ceil(realHeight / 8)
-        local canvas = love.graphics.newCanvas(spriteMeta.width, spriteMeta.height)
+        local canvas = love.graphics.newCanvas(spriteMeta.width, spriteMeta.height, {dpiscale = 1})
         local usedSceneryTiles = {}
 
         canvas:renderTo(function()
