@@ -10,6 +10,7 @@
 local entities = require("entities")
 local utils = require("utils")
 local namePreviewFocus = require("ui.name_preview_focus")
+local languageRegistry = require("language_registry")
 
 local script = {}
 
@@ -39,6 +40,24 @@ script.tooltips = {
     replaceWith = "Type the entities become. Leave empty to only change the attributes of the same type.",
     allowPreserving = "Adds a replace toggle per attribute, so only the checked attributes are overwritten."
 }
+
+local function getScriptLanguageString(key)
+    local language = languageRegistry.getLanguage()
+    local tools = language and language.tools
+    local nodes = tools and tools.scripts
+    local node = nodes and nodes[script.name]
+    local value = node and node[key]
+
+    if value == nil then
+        return nil
+    end
+
+    if type(value) == "table" and rawget(value, "_exists") == false then
+        return nil
+    end
+
+    return tostring(value)
+end
 
 -- Placement data of an entity type, without the properties that belong to the placed instance
 local function getEntityHandler(entityName)
@@ -243,14 +262,14 @@ function script.prerun(args)
 
                 defaultData[replaceName] = false
                 fieldInformation[replaceName] = {
-                    displayName = string.format("Replace %s", utils.humanizeVariableName(propertyName))
+                    displayName = string.format(getScriptLanguageString("replaceField") or "Replace %s", utils.humanizeVariableName(propertyName))
                 }
             end
         end
 
         local panelScript = {
             name = "changeAttributesApply",
-            title = string.format("Change all %s", source),
+            title = string.format(getScriptLanguageString("applyTitle") or "Change all %s", source),
             fieldOrder = fieldOrder,
             defaultData = defaultData,
             fieldInformation = fieldInformation

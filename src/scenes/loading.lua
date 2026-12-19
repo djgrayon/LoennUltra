@@ -7,6 +7,7 @@ local logging = require("logging")
 local startupProgress = require("startup_progress")
 local liquidFill = require("ui.widgets.liquid_fill")
 local loadingTips = require("assets.loading.tips")
+local scriptRegistry = require("scripts.registry")
 
 local firstTipShown = false
 
@@ -222,6 +223,7 @@ function loadingScene:firstEnter()
             startupProgress.beginPhase("tools", "Loading tools")
             toolHandler.loadInternalTools()
             toolHandler.loadExternalTools()
+            scriptRegistry.loadExternalScripts()
             startupProgress.finishPhase()
             phaseDone("tools")
 

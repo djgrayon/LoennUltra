@@ -57,12 +57,15 @@ tool.manualRoomLogic = true
 function tool.getMaterials()
     local materials = {}
 
-    for _, script in ipairs(registry.getScripts()) do
+    for index, script in ipairs(registry.getScripts()) do
+        local title = registry.getScriptTitle(script)
+
         table.insert(materials, {
-            name = script.name,
-            displayName = script.title,
-            displayNameNoMods = script.title,
-            description = script.description
+            name = registry.getScriptKey(script),
+            displayName = title,
+            displayNameNoMods = title,
+            description = registry.getScriptDescription(script),
+            sortIndex = index
         })
     end
 

@@ -266,7 +266,7 @@ function stringField.getElement(name, value, options)
 
     local displayValue = getDisplayValue(displayTransformer, value)
 
-    local label = uiElements.label(translateFieldLanguage(name, "name") or options.displayName or name)
+    local label = uiElements.label((not options.skipEntityTranslation and translateFieldLanguage(name, "name")) or options.displayName or name)
     local field = uiElements.field(displayValue, fieldChanged(formField)):with({
         minWidth = minWidth,
         maxWidth = maxWidth
@@ -321,7 +321,7 @@ function stringField.getElement(name, value, options)
         end
     end
 
-    local tooltipText = translateFieldLanguage(name, "description") or options.tooltipText
+    local tooltipText = (not options.skipEntityTranslation and translateFieldLanguage(name, "description")) or options.tooltipText
 
     if tooltipText then
         label.interactive = 1

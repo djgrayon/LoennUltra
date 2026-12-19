@@ -9,6 +9,60 @@ local utils = require("utils")
 
 local scriptsPanel = {}
 
+local extraButtonLanguageKeys = {
+    ["Close Window"] = "close_window",
+    ["Create"] = "create",
+    ["Clear"] = "clear"
+}
+
+local function getLanguageString(value)
+    if value == nil then
+        return nil
+    end
+
+    if type(value) == "table" and rawget(value, "_exists") == false then
+        return nil
+    end
+
+    return tostring(value)
+end
+
+local function getScriptLanguageNode(script, language)
+    if not script or script.registryName then
+        return nil
+    end
+
+    local tools = language and language.tools
+    local nodes = tools and tools.scripts
+
+    if not nodes or not script.name then
+        return nil
+    end
+
+    local node = nodes[script.name]
+
+    if node then
+        return node
+    end
+
+    if script.name:sub(-5) == "Panel" then
+        return nodes[script.name:sub(1, -6)]
+    end
+end
+
+local function getExtraButtonText(text, language)
+    local key = extraButtonLanguageKeys[text]
+
+    if not key then
+        return text
+    end
+
+    local scriptWindow = language and language.ui and language.ui.script_window
+    local value = scriptWindow and scriptWindow[key]
+
+    return getLanguageString(value) or text
+end
+
 local panelGroup
 local currentWindow
 
@@ -20,6 +74,8 @@ function scriptsPanel.open(script, context, runCallback, options)
     end
 
     local language = languageRegistry.getLanguage()
+    local languageNode = getScriptLanguageNode(script, language)
+    local windowTitle = getLanguageString(languageNode and languageNode.name) or script.title
 
     local function closePanel()
         if currentWindow then
@@ -55,7 +111,7 @@ function scriptsPanel.open(script, context, runCallback, options)
 
     for _, extraButton in ipairs(options.extraButtons or script.extraButtons or {}) do
         table.insert(buttons, {
-            text = tostring(extraButton.text),
+            text = tostring(getExtraButtonText(extraButton.text, languageNode and language)),
             callback = function()
                 extraButton.callback()
             end
@@ -64,15 +120,26 @@ function scriptsPanel.open(script, context, runCallback, options)
 
     local fieldInformation = utils.deepcopy(script.fieldInformation or {})
 
+    local languageFields = languageNode and languageNode.fields
+
     for _, field in ipairs(script.fieldOrder) do
         local info = fieldInformation[field] or {}
         fieldInformation[field] = info
+        local fieldNode = languageFields and languageFields[field]
+        local localizedName = fieldNode and getLanguageString(fieldNode.name)
+        local localizedDescription = fieldNode and getLanguageString(fieldNode.description)
 
-        if not info.displayName then
+        if localizedName then
+            info.displayName = localizedName
+            info.skipEntityTranslation = true
+        elseif not info.displayName then
             info.displayName = utils.humanizeVariableName(field)
         end
 
-        if script.tooltips and script.tooltips[field] and not info.tooltipText then
+        if localizedDescription then
+            info.tooltipText = localizedDescription
+            info.skipEntityTranslation = true
+        elseif script.tooltips and script.tooltips[field] and not info.tooltipText then
             info.tooltipText = script.tooltips[field]
         end
     end
@@ -94,7 +161,7 @@ function scriptsPanel.open(script, context, runCallback, options)
     -- Creating the window during the input event leaves the UI hit test tree stale until the next
     -- refresh (the window could not be dragged or clicked). Build it after the event instead.
     ui.runLate(function()
-        local window = uiElements.window(script.title, body)
+        local window = uiElements.window(windowTitle, body)
 
         -- Add an optional header (e.g. a style dropdown) directly to the window content: wrapping
         -- the form body in another container left it with a zero height

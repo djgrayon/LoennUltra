@@ -545,6 +545,9 @@ ui.notifications.previewCopyDone=已复制 %d 个文件到“%s”。
 ui.notifications.namePreviewCopied=对象名已拷贝到剪贴板。
 ui.script_window.run_script=运行脚本
 ui.script_window.needs_room=这个脚本只作用于单个房间：请先点击或选中一个房间。
+ui.script_window.close_window=关闭窗口
+ui.script_window.create=创建
+ui.script_window.clear=清除
 
 ui.preview_copy_window.title=复制对象
 ui.preview_copy_window.relative_path=相对路径

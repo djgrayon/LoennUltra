@@ -4,6 +4,7 @@ local effects = require("effects")
 local libraries = require("libraries")
 local celesteRender = require("celeste_render")
 local toolHandler = require("tools")
+local scriptRegistry = require("scripts.registry")
 local sceneHandler = require("scene_handler")
 local saveSanitizers = require("save_sanitizers")
 local languageRegistry = require("language_registry")
@@ -74,6 +75,7 @@ function debugUtils.reloadTools()
 
     toolHandler.loadInternalTools(nil, true)
     toolHandler.loadExternalTools()
+    scriptRegistry.loadExternalScripts()
 
     if not toolHandler.selectTool(currentToolName) then
         toolHandler.selectTool("selection")

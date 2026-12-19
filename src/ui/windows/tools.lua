@@ -3843,12 +3843,15 @@ getMaterialItems = function(layer)
         local registry = require("scripts.registry")
         local items = {}
 
-        for _, script in ipairs(registry.getScripts()) do
+        for index, script in ipairs(registry.getScripts()) do
+            local title = registry.getScriptTitle(script)
+
             table.insert(items, {
-                text = script.title,
-                textNoMods = script.title,
-                data = script.name,
-                tooltip = script.description
+                text = title,
+                textNoMods = title,
+                data = registry.getScriptKey(script),
+                tooltip = registry.getScriptDescription(script),
+                sortIndex = index
             })
         end
 

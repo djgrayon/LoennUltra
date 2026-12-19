@@ -6,6 +6,7 @@ local uiElements = require("ui.elements")
 local dropdowns = require("ui.widgets.dropdown")
 local brushes = require("brushes")
 local notifications = require("ui.notification")
+local languageRegistry = require("language_registry")
 
 local script = {}
 
@@ -41,6 +42,34 @@ local styles = {
         fields = {"density", "iterations", "tunnels", "invert"}
     }
 }
+
+local function getLanguageString(value)
+    if value == nil then
+        return nil
+    end
+
+    if type(value) == "table" and rawget(value, "_exists") == false then
+        return nil
+    end
+
+    return tostring(value)
+end
+
+local function getScriptLanguageNode()
+    local language = languageRegistry.getLanguage()
+    local tools = language and language.tools
+    local nodes = tools and tools.scripts
+
+    return nodes and nodes[script.name]
+end
+
+local function getStyleLabel(key)
+    local node = getScriptLanguageNode()
+    local stylesNode = node and node.styles
+    local value = stylesNode and stylesNode[key]
+
+    return getLanguageString(value) or styles[key].label
+end
 
 local fieldInformation = {
     scale = {
@@ -498,13 +527,13 @@ local function openPanel()
     local labels = {}
 
     for _, key in ipairs(styleOrder) do
-        table.insert(labels, styles[key].label)
+        table.insert(labels, getStyleLabel(key))
     end
 
     local function buildHeader()
         local styleDropdown = dropdowns.fromList(function(_, value)
             for key, data in pairs(styles) do
-                if data.label == value and key ~= current.style then
+                if getStyleLabel(key) == value and key ~= current.style then
                     current.style = key
                     current.values = nil
 
@@ -516,8 +545,10 @@ local function openPanel()
             end
         end, labels, {initialItem = styleIndex})
 
+        local node = getScriptLanguageNode()
+
         return uiElements.column({
-            uiElements.label("Style"),
+            uiElements.label(getLanguageString(node and node.styleLabel) or "Style"),
             styleDropdown
         }):with({spacing = 4})
     end

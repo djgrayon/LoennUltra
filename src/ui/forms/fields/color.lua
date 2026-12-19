@@ -193,7 +193,7 @@ function colorField.getElement(name, value, options)
     local allowXNAColors = options.allowXNAColors
     local allowEmpty = options.allowEmpty
 
-    local label = uiElements.label(translateFieldLanguage(name, "name") or options.displayName or name)
+    local label = uiElements.label((not options.skipEntityTranslation and translateFieldLanguage(name, "name")) or options.displayName or name)
     local field = uiElements.field(value or fallbackHexColor, fieldChanged(formField)):with({
         minWidth = minWidth,
         maxWidth = maxWidth,
@@ -229,7 +229,7 @@ function colorField.getElement(name, value, options)
     cacheFieldPreviewColor(field, value or "")
     field:setPlaceholder(value)
 
-    local tooltipText = translateFieldLanguage(name, "description") or options.tooltipText
+    local tooltipText = (not options.skipEntityTranslation and translateFieldLanguage(name, "description")) or options.tooltipText
 
     if tooltipText then
         label.interactive = 1

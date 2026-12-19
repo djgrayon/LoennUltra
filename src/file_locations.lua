@@ -83,6 +83,16 @@ function fileLocations.getPersistencePath()
     return filesystem.joinpath(fileLocations.getStorageDir(), "persistence.conf")
 end
 
+function fileLocations.getScriptsOrderPath()
+    local storageDir = fileLocations.getStorageDir()
+
+    if not storageDir then
+        return nil
+    end
+
+    return filesystem.joinpath(storageDir, "scripts-order.conf")
+end
+
 function fileLocations.getBackupPath()
     return filesystem.joinpath(fileLocations.getStorageDir(), "Backups")
 end
