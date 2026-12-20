@@ -1,1 +1,13 @@
 entities.JackalHelper/TracerRefill.attributes.name.resetState=重置状态
+entities.SusanHelper/BigFungus.attributes.name.hitSpd=撞击速度
+entities.SusanHelper/FollowBooster.attributes.name.retentionRate=速度保留率
+entities.SusanHelper/FollowBooster.attributes.name.speedBurst=爆发速度
+entities.SusanHelper/Pablo.attributes.name.goat=山羊形态
+entities.SusanHelper/Pablo.attributes.name.god=无敌
+entities.SusanHelper/Pablo.attributes.name.noGrav=无重力
+entities.SusanHelper/FloatyFallBlock.attributes.name.finalBoss=最终 boss
+entities.SusanHelper/FloatyFallBlock.attributes.name.tile=砖块类型
+triggers.SusanHelper/AddCurrent.attributes.name.xAcceleration=X 加速度
+triggers.SusanHelper/AddCurrent.attributes.name.yAcceleration=Y 加速度
+triggers.JackalHelper/DisposableTheoTrigger.attributes.name.disposable=可丢弃
+triggers.JackalHelper/DisposableTheoTrigger.attributes.name.leaveBehind=可留下

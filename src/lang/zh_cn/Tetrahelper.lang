@@ -3,3 +3,4 @@ triggers.Tetrahelper/SampleTrigger.attributes.description.sampleProperty=触发�
 entities.Tetrahelper/TimeWarpPortal.attributes.name.Target=目标
 triggers.Tetrahelper/SampleTrigger.attributes.name.sampleProperty=示例属性
 entities.Tetrahelper/SampleEntity.attributes.name.sampleProperty=示例属性
+entities.TetraHelper/DashMatchWall.attributes.name.GT=允许更多冲刺

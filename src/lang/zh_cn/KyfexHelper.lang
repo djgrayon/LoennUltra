@@ -134,3 +134,4 @@ triggers.KyfexHelper/TriggerableZone.attributes.name.triggerKey=触发 key
 entities.KyfexHelper/CompleteWithoutEndTrigger.attributes.name.canRetry=可重试
 entities.KyfexHelper/CompleteWithoutEndTrigger.attributes.name.collectBerries=收集草莓
 entities.KyfexHelper/MapperNote.attributes.name.text=文本
+entities.KyfexHelper/MapperNote.attributes.name.rectangleColor=矩形颜色

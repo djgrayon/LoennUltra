@@ -75,3 +75,5 @@ entities.TheoJelly.attributes.name.preventDownTransition=阻止向下转场
 entities.TheoJelly.attributes.description.preventDownTransition=抬高死亡平面，除非玩家拿着 Theo 水母，否则阻止玩家从屏幕底部离开屏幕。
 entities.TheoJelly.attributes.name.killPlayer=杀死玩家
 entities.TheoJelly.attributes.description.killPlayer=如果 Theo 水母被摧毁，就杀死玩家。
+triggers.checkSubpixelTrigger.attributes.name.action=动作
+triggers.checkSubpixelTrigger.attributes.name.flagValue=flag 值

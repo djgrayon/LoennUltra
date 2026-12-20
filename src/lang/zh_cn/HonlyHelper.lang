@@ -55,3 +55,4 @@ triggers.HonlyHelper/GothTattle.attributes.name.Loops=循环
 triggers.HonlyHelper/GothTattle.attributes.name.Ends=结束
 triggers.HonlyHelper/TurretController.attributes.name.turretID=炮台 ID
 triggers.HonlyHelper/TurretController.attributes.name.turretAction=炮台动作
+entities.HonlyHelper/FlagSoundSource.attributes.name.allowFade=允许淡出

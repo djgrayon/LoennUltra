@@ -275,3 +275,4 @@ entities.VivHelper/CustomSpinner.attributes.name.ignoreConnection=忽略连接
 entities.VivHelper/CustomSpinner.attributes.name.isSeeded=使用种子
 entities.VivHelper/CustomSpinner.attributes.name.ref=贴图引用
 entities.VivHelper/CustomSpinner.attributes.name.shatterOnDash=冲刺时破碎
+entities.VivHelper/DashCodeHeartController.attributes.name.spawnType=生成类型

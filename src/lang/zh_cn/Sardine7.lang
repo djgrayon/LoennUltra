@@ -75,3 +75,5 @@ triggers.Sardine7/GokuroSpawnTrigger.attributes.name.yPosition=Y 位置
 triggers.Sardine7/SecondTextboxTrigger.attributes.name.lifespan=停留时长
 triggers.Sardine7/SmoothieCameraTargetTrigger.attributes.name.xLerpStrength=X 轴插值强度
 triggers.Sardine7/SmoothieCameraTargetTrigger.attributes.name.yLerpStrength=Y 轴插值强度
+triggers.Sardine7/AmbienceTrigger.attributes.name.resetOnLeave=离开时重置
+triggers.Sardine7/AmbienceTrigger.attributes.name.track=曲目

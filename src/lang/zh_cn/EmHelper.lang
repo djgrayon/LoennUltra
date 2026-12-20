@@ -27,3 +27,4 @@ entities.EmHelper/Walkeline.attributes.name.nobackpack=无背包
 entities.EmHelper/Walkeline.attributes.name.smart=智能
 entities.EmHelper/Walkeline.attributes.name.triggerhappy=主动触发
 entities.EmHelper/Walkeline.attributes.name.weak=虚弱
+triggers.Emhelper/Switchtrigger.attributes.name.onetime=仅一次

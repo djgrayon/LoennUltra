@@ -19,3 +19,5 @@ entities.isaBag/waterBoost.attributes.name.boostEnabled=启用加速
 entities.isaBag/zipline.attributes.name.usesStamina=消耗体力
 triggers.isaBag/coreWindTrigger.attributes.name.patternHot=热风型
 triggers.isaBag/coreWindTrigger.attributes.name.patternCold=冷风型
+triggers.isaBag/forceVariantTrigger.attributes.name.variants=异变列表
+triggers.isaBag/forceVariantTrigger.attributes.name.variantMod=异变模式
