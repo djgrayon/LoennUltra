@@ -796,32 +796,25 @@ function celesteRender.getTilesBgBatch(room, tiles, viewport)
     return getRoomTileBatch(room, tiles, false)
 end
 
-local function getObjectTilesBatchTaskFunc(room, objectTiles)
-    local objectMatrix = objectTiles and objectTiles.matrix
+local function buildObjectTilesBatch(objectMatrix, width, height)
     local sceneryMeta = celesteRender.getSceneryMeta()
-
-    if not objectMatrix or not sceneryMeta then
+    if not sceneryMeta then
         return getTilesBatchFromMode(1, 1, "matrixDrawingBatch")
     end
 
-    local width, height = objectMatrix:size()
+    -- Empty layers still expose a mutable batch. Defer its room-sized ID matrix.
+    local batch = smartDrawingBatch.createMatrixBatch(width, height, 8, 8, true)
 
-    if width <= 0 or height <= 0 then
-        return getTilesBatchFromMode(1, 1, "matrixDrawingBatch")
-    end
+    -- Matrices are row-major. Only compute coordinates for drawable cells.
+    for i = 1, width * height do
+        local tile = objectMatrix[i]
 
-    local batch = getTilesBatchFromMode(width, height, "matrixDrawingBatch")
+        if tile and tile >= 0 then
+            local quad = celesteRender.getOrCacheScenerySpriteQuad(tile)
 
-    for x = 1, width do
-        for y = 1, height do
-            local tile = objectMatrix:getInbounds(x, y, -1)
-
-            if tile and tile >= 0 then
-                local quad = celesteRender.getOrCacheScenerySpriteQuad(tile)
-
-                if quad then
-                    batch:set(x, y, sceneryMeta, quad, x * 8 - 8, y * 8 - 8)
-                end
+            if quad then
+                local x, y = (i - 1) % width, math.floor((i - 1) / width)
+                batch:set(x + 1, y + 1, sceneryMeta, quad, x * 8, y * 8)
             end
         end
     end
@@ -851,7 +844,7 @@ function celesteRender.getObjectTilesBatch(room, objectTiles, viewport)
 
     if not cache.sceneryObj then
         cache.sceneryObj = {
-            result = getObjectTilesBatchTaskFunc(room, objectTiles)
+            result = buildObjectTilesBatch(objectMatrix, width, height)
         }
     end
 

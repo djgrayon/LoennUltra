@@ -308,6 +308,10 @@ matrixDrawingBatchMt.__index = {}
 
 function matrixDrawingBatchMt.__index:set(x, y, meta, quad, drawX, drawY, r, sx, sy, jx, jy, ox, oy)
     if meta then
+        if not self._idMatrix then
+            self._idMatrix = matrix.filled(nil, self._width, self._height)
+        end
+
         local previousValue = self._idMatrix:get(x, y)
 
         if previousValue then
@@ -324,11 +328,15 @@ function matrixDrawingBatchMt.__index:set(x, y, meta, quad, drawX, drawY, r, sx,
 end
 
 function matrixDrawingBatchMt.__index:get(x, y, default)
+    if not self._idMatrix then
+        return default
+    end
+
     return self._idMatrix:get(x, y, default)
 end
 
 function matrixDrawingBatchMt.__index:remove(x, y, meta)
-    local id = self._idMatrix:get(x, y, false)
+    local id = self:get(x, y, false)
     local batch = self._batch
 
     if id then
@@ -359,7 +367,7 @@ function matrixDrawingBatchMt.__index:release()
 end
 
 -- Only works with textures
-function smartDrawingBatch.createMatrixBatch(width, height, cellWidth, cellHeight)
+function smartDrawingBatch.createMatrixBatch(width, height, cellWidth, cellHeight, deferIds)
     local res = {
         _type = "matrixDrawingBatch",
     }
@@ -371,7 +379,10 @@ function smartDrawingBatch.createMatrixBatch(width, height, cellWidth, cellHeigh
     res._cellHeight = cellHeight
 
     -- Track where the cells are drawn
-    res._idMatrix = matrix.filled(nil, width, height)
+    if not deferIds then
+        res._idMatrix = matrix.filled(nil, width, height)
+    end
+
     res._batch = smartDrawingBatch.createUnorderedBatch()
 
     return setmetatable(res, matrixDrawingBatchMt)
