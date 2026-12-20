@@ -7,6 +7,11 @@ local globalTasks = {}
 local waitingForTask = {}
 local waitingForResume = {}
 
+local function describeError(message)
+    local ok, description = pcall(tostring, message)
+    return ok and description or "(error converting task exception to text)"
+end
+
 local function emptyCallback()
 
 end
@@ -24,6 +29,55 @@ local function updateWaitingForTaskDone(task)
 
         waitingForTask[task] = nil
     end
+end
+
+-- The queue driver may be iterating a copy. Finish here, but leave list
+-- removal to its owner. Consumers can still read data and published results.
+local function finishTask(task, success)
+    if task.done then
+        return
+    end
+
+    task.done = true
+    task.success = success
+    task.timeFinished = love.timer.getTime()
+    task.timeTotal = task.timeFinished - task.timeStart
+
+    local ok, message = true
+    if task.cancelled then
+        -- Only blocked cancellations need to unlink incoming dependencies.
+        if waitingForResume[task] then
+            for _, waiters in pairs(waitingForTask) do
+                waiters[task] = nil
+            end
+            waitingForResume[task] = nil
+        end
+        task.coroutine = nil
+    else
+        ok, message = pcall(task.callback, task)
+    end
+
+    updateWaitingForTaskDone(task)
+    task.tasks = nil
+
+    if not ok then
+        logging.warning("Task callback failed: " .. describeError(message))
+    end
+end
+
+-- Only the owner of a private queue can abandon work. A running coroutine
+-- must return control before we discard its next publication and wake parents.
+function taskUtils.cancelTask(task, queue)
+    if not queue or queue == globalTasks or task.tasks ~= queue or task.done or task.cancelled then
+        return false
+    end
+
+    task.cancelled = true
+    if not task.processing then
+        finishTask(task, false)
+    end
+
+    return true
 end
 
 -- Wait for the given task (or list of tasks) to finish before resuming
@@ -64,7 +118,14 @@ function taskUtils.processTask(task, time)
     local timeSpent = 0
     local calcTime = time or math.huge
 
-    while not task.done and coroutine.status(task.coroutine) ~= "dead" do
+    if task.done then
+        return true, false, 0
+    elseif task.processing then
+        return false, true, 0
+    end
+
+    local failure, failureTrace
+    while coroutine.status(task.coroutine) ~= "dead" do
         local waiting = waitingForResume[task] and waitingForResume[task] > 0
 
         -- Can't process if we are over the time limit, or waiting for another task
@@ -79,9 +140,18 @@ function taskUtils.processTask(task, time)
         end
 
         local start = love.timer.getTime()
+        task.processing = true
         local success, status, res = coroutine.resume(task.coroutine, task)
+        task.processing = nil
 
-        if success then
+        -- Do not publish a result or register a wait after invalidation.
+        if not success then
+            -- Formatting a plugin error can re-enter processTask via __tostring.
+            -- Capture the stack now, but format only after terminal cleanup.
+            failure = status
+            failureTrace = debug.traceback(task.coroutine)
+
+        elseif not task.cancelled then
             if status == "waitFor" then
                 task.processedYieldCount += 1
                 task.processedWaitingCount += 1
@@ -96,15 +166,6 @@ function taskUtils.processTask(task, time)
 
                 return false, true, timeSpent
             end
-
-        else
-            logging.warning(string.format("Task Failed: %s", status))
-            logging.warning(debug.traceback(task.coroutine))
-
-            task.timeFinished = love.timer.getTime()
-            task.timeTotal = task.timeFinished - task.timeStart
-            task.done = true
-            task.success = false
         end
 
         local stop = love.timer.getTime()
@@ -113,18 +174,18 @@ function taskUtils.processTask(task, time)
         timeSpent += deltaTime
         task.timeProcessed += deltaTime
         task.processedYieldCount += 1
-    end
 
-    if not task.done then
-        task.timeFinished = love.timer.getTime()
-        task.timeTotal = task.timeFinished - task.timeStart
-        task.done = true
-        task.success = true
+        if task.cancelled then
+            break
+        end
     end
 
     task.processedCount += 1
+    finishTask(task, not failureTrace and not task.cancelled)
 
-    task:callback()
+    if failureTrace then
+        logging.warning("Task Failed: " .. describeError(failure) .. "\n" .. failureTrace)
+    end
 
     return true, false, timeSpent
 end
@@ -141,6 +202,7 @@ function taskUtils.processTasks(time, maxTasks, customTasks)
     local tasksAllowed = maxTasks or math.huge
 
     local taskIndex = 1
+    local skipped = 0
 
     while #tasks > 0 and tasksDone < tasksAllowed and timeSpent < calcTime do
         local task = tasks[taskIndex]
@@ -148,23 +210,23 @@ function taskUtils.processTasks(time, maxTasks, customTasks)
 
         timeSpent += taskTime
 
-        if delayProcessing then
-            local lastIndex = taskIndex
-            taskIndex = utils.mod1(taskIndex + 1, #tasks)
-
-            -- If this doesn't update the index then we should exit out, there are no tasks ready to run
-            if lastIndex == taskIndex then
+        if finished then
+            -- A callback may have re-entered the driver and pruned this task.
+            if tasks[taskIndex] == task then
+                table.remove(tasks, taskIndex)
+                tasksDone += 1
+            end
+            skipped = 0
+        elseif delayProcessing then
+            skipped += 1
+            if skipped >= #tasks then
                 break
             end
+            taskIndex += 1
         end
 
-        if finished then
-            table.remove(tasks, taskIndex)
-            updateWaitingForTaskDone(task)
-
-            tasksDone += 1
-
-            taskIndex = utils.mod1(taskIndex, #tasks)
+        if taskIndex > #tasks then
+            taskIndex = 1
         end
     end
 

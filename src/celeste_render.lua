@@ -268,8 +268,58 @@ function celesteRender.loadCustomTilesetAutotiler(state)
     return tilesetSources
 end
 
+-- Only resources created for room layers are ours. Depth lists and plugin
+-- drawables can contain other objects with release methods.
+local ownedTargets = setmetatable({}, {__mode = "k"})
+local drawingDepth = 0
+local deferredReleases = {}
+
+local function ownTarget(target)
+    ownedTargets[target] = true
+    return target
+end
+
+local function releaseTarget(target)
+    if ownedTargets[target] then
+        ownedTargets[target] = nil
+        if drawingDepth > 0 then
+            table.insert(deferredReleases, target)
+        else
+            target:release()
+        end
+    end
+end
+
+local function drawBatches(batches)
+    for _, batch in ipairs(batches) do
+        for _, drawable in ipairs(batch) do
+            drawable:draw()
+        end
+    end
+end
+
+-- A plugin drawable can invalidate its own room during a live or canvas draw.
+local function drawBorrowedBatches(batches)
+    drawingDepth += 1
+    local ok, message = pcall(drawBatches, batches)
+    drawingDepth -= 1
+
+    if drawingDepth == 0 and #deferredReleases > 0 then
+        local targets = deferredReleases
+        deferredReleases = {}
+        for _, target in ipairs(targets) do
+            -- Keep draining and let the canvas caller restore its transform.
+            local released, err = pcall(target.release, target)
+            if not released then
+                logging.warning("Deferred batch release failed: " .. (type(err) == "string" and err or type(err)))
+            end
+        end
+    end
+    return ok, message
+end
+
 local function getOrCreateSmartBatch(batches, key)
-    batches[key] = batches[key] or smartDrawingBatch.createOrderedBatch()
+    batches[key] = batches[key] or ownTarget(smartDrawingBatch.createOrderedBatch())
 
     return batches[key]
 end
@@ -335,14 +385,28 @@ local function addDrawableToBatchOrText(batches, textDrawables, drawable, depth)
     batch:addFromDrawable(drawable)
 end
 
+-- Drop only the slot that still belongs to this task. A replacement can
+-- already be present by the time a stale queue entry is visited.
+local function discardBatchTask(task, queue)
+    local data = task.data
+    if data.key and task.tasks == queue then
+        local cache = roomCache[data.roomName]
+        if cache and cache[data.key] == task then
+            celesteRender.invalidateRoomCache(data.roomName, data.key)
+        else
+            tasks.cancelTask(task, queue)
+        end
+    end
+end
+
 function celesteRender.sortBatchingTasks(state, taskList)
     local visibleTasks = {}
     local nonVisibileTasks = {}
 
-    local roomNames = {}
+    local rooms = {}
 
     for _, r in ipairs(state.map.rooms) do
-        roomNames[r.name] = true
+        rooms[r] = true
     end
 
     for i = #taskList, 1, -1 do
@@ -350,7 +414,7 @@ function celesteRender.sortBatchingTasks(state, taskList)
         local viewport = state.viewport
         local room = task.data.room
 
-        if not task.done and roomNames[room.name] then
+        if not task.done and rooms[room] and (not task.data.key or room.name == task.data.roomName) then
             if viewport.visible and viewportHandler.roomVisible(room, viewport) then
                 table.insert(visibleTasks, task)
 
@@ -359,6 +423,9 @@ function celesteRender.sortBatchingTasks(state, taskList)
             end
 
         else
+            if not task.done and taskList == batchingTasks then
+                discardBatchTask(task, taskList)
+            end
             table.remove(taskList, i)
         end
     end
@@ -377,32 +444,71 @@ function celesteRender.processTasks(state, calcTime, maxTasks, backgroundTime, b
 end
 
 function celesteRender.clearBatchingTasks()
-    -- TODO - Check if this should release the ongoing tasks or if Lua GC is good enough
+    local queue = batchingTasks
     batchingTasks = {}
+    for _, task in ipairs(queue) do
+        if not task.done then
+            discardBatchTask(task, queue)
+        end
+    end
+end
+
+local function invalidateBorrowers(roomName, cache)
+    cache.complete = nil
+    roomTextReady[roomName] = nil
+    -- A finished canvas owns independent pixels. A pending one still
+    -- captures the ordered batches, even after the first result update.
+    if cache.canvas and not cache.canvas.done then
+        celesteRender.clearBatchTask(roomName, "canvas")
+    end
 end
 
 function celesteRender.clearBatchTask(roomName, key)
-    if roomCache[roomName] and roomCache[roomName][key] then
-        local task = roomCache[roomName][key]
-        local target = task.result
+    local cache = roomCache[roomName]
+    local task = cache and cache[key]
+    if not task then
+        return
+    end
 
-        if target then
-            if utils.typeof(target) == "table" then
-                for _, depthTarget in pairs(target) do
-                    if depthTarget.release then
-                        depthTarget:release()
-                    end
-                end
+    cache[key] = nil
+    if key == "complete" then
+        return
+    end
+    if key ~= "canvas" and task.result then
+        invalidateBorrowers(roomName, cache)
+    end
+    if task._type == "task" and not task.done then
+        tasks.cancelTask(task, task.tasks)
+    end
 
-            else
-                if target.release then
-                    target:release()
-                end
-            end
+    local target = task.result
+    if utils.typeof(target) == "table" then
+        for _, batch in pairs(target) do
+            releaseTarget(batch)
         end
+    elseif target then
+        releaseTarget(target)
+    end
+end
 
-        task.done = true
-        roomCache[roomName][key] = nil
+local function batchFinished(task)
+    local data = task.data
+    local cache = roomCache[data.roomName]
+    if not task.success and task.result and cache and cache[data.key] == task then
+        invalidateBorrowers(data.roomName, cache)
+    end
+    if PRINT_BATCHING_DURATION then
+        logging.info(string.format("Batching '%s' in '%s' took %s ms", data.key, data.roomName, task.timeTotal * 1000))
+    end
+end
+
+local function newBatchTask(room, key, func)
+    return tasks.newTask(func, batchFinished, batchingTasks, {room = room, roomName = room.name, key = key})
+end
+
+local function batchResult(task)
+    if task and (not task.done or task.success) then
+        return task.result
     end
 end
 
@@ -757,7 +863,7 @@ function celesteRender.getTilesBatch(room, tiles, meta, scenery, fg, randomMatri
     celesteRender.drawInvalidTiles(batch, missingTiles, fg)
 
     if shouldYield ~= false then
-        tasks.update(batch)
+        tasks.update(ownTarget(batch))
     end
 
     return batch, missingTiles
@@ -776,16 +882,11 @@ local function getRoomTileBatch(room, tiles, fg)
         roomCache[roomName] = cache
     end
 
-    if not cache[key]then
-        cache[key] = tasks.newTask(
-            (-> celesteRender.getTilesBatch(room, tiles, meta, scenery, fg)),
-            (task -> PRINT_BATCHING_DURATION and logging.info(string.format("Batching '%s' in '%s' took %s ms", key, room.name, task.timeTotal * 1000))),
-            batchingTasks,
-            {room = room}
-        )
+    if not cache[key] then
+        cache[key] = newBatchTask(room, key, (-> celesteRender.getTilesBatch(room, tiles, meta, scenery, fg)))
     end
 
-    return cache[key].result
+    return batchResult(cache[key])
 end
 
 function celesteRender.getTilesFgBatch(room, tiles, viewport)
@@ -844,7 +945,7 @@ function celesteRender.getObjectTilesBatch(room, objectTiles, viewport)
 
     if not cache.sceneryObj then
         cache.sceneryObj = {
-            result = buildObjectTilesBatch(objectMatrix, width, height)
+            result = ownTarget(buildObjectTilesBatch(objectMatrix, width, height))
         }
     end
 
@@ -891,16 +992,11 @@ local function getRoomDecalsBatch(room, decals, fg, viewport)
         roomCache[roomName] = cache
     end
 
-    if not cache[key]then
-        cache[key] = tasks.newTask(
-            (-> getDecalsBatchTaskFunc(decals, room, fg, viewport)),
-            (task -> PRINT_BATCHING_DURATION and logging.info(string.format("Batching '%s' in '%s' took %s ms", key, room.name, task.timeTotal * 1000))),
-            batchingTasks,
-            {room = room}
-        )
+    if not cache[key] then
+        cache[key] = newBatchTask(room, key, (-> getDecalsBatchTaskFunc(decals, room, fg, viewport)))
     end
 
-    return cache[key].result
+    return batchResult(cache[key])
 end
 
 function celesteRender.getDecalsFgBatch(room, decals, viewport)
@@ -982,20 +1078,15 @@ function celesteRender.getEntityBatch(room, entities, viewport, registeredEntiti
         roomCache[roomName] = cache
     end
 
-    if forceRedraw and cache.entities.result ~= nil then
-        cache.entities = nil
+    if forceRedraw and cache.entities then
+        celesteRender.invalidateRoomCache(roomName, "entities")
     end
 
     if not cache.entities then
-        cache.entities = tasks.newTask(
-            (-> getEntityBatchTaskFunc(room, entities, viewport, registeredEntities)),
-            (task -> PRINT_BATCHING_DURATION and logging.info(string.format("Batching 'entities' in '%s' took %s ms", room.name, task.timeTotal * 1000))),
-            batchingTasks,
-            {room = room}
-        )
+        cache.entities = newBatchTask(room, "entities", (-> getEntityBatchTaskFunc(room, entities, viewport, registeredEntities)))
     end
 
-    return cache.entities.result
+    return batchResult(cache.entities)
 end
 
 local function getTriggerBatchTaskFunc(room, triggers, viewport, registeredTriggers)
@@ -1056,20 +1147,15 @@ function celesteRender.getTriggerBatch(room, triggers, viewport, registeredTrigg
         roomCache[roomName] = cache
     end
 
-    if forceRedraw and cache.triggers.result ~= nil then
-        cache.triggers = nil
+    if forceRedraw and cache.triggers then
+        celesteRender.invalidateRoomCache(roomName, "triggers")
     end
 
     if not cache.triggers then
-        cache.triggers = tasks.newTask(
-            (-> getTriggerBatchTaskFunc(room, triggers, viewport, registeredTriggers)),
-            (task -> PRINT_BATCHING_DURATION and logging.info(string.format("Batching 'triggers' in '%s' took %s ms", roomName, task.timeTotal * 1000))),
-            batchingTasks,
-            {room = room}
-        )
+        cache.triggers = newBatchTask(room, "triggers", (-> getTriggerBatchTaskFunc(room, triggers, viewport, registeredTriggers)))
     end
 
-    return cache.triggers.result
+    return batchResult(cache.triggers)
 end
 
 local depthBatchingFunctions = {
@@ -1204,10 +1290,9 @@ local function drawRoomFromBatches(room, state, selected)
     local orderedBatches = celesteRender.getRoomBatches(room, state)
 
     if orderedBatches then
-        for _, batch in ipairs(orderedBatches) do
-            for _, drawable in ipairs(batch) do
-                drawable:draw()
-            end
+        local ok, message = drawBorrowedBatches(orderedBatches)
+        if not ok then
+            error(message, 0)
         end
     end
 end
@@ -1258,38 +1343,40 @@ local function getRoomCanvas(room, state, resolutionScale)
     end
 
     if orderedBatches and not cache.canvas then
-        cache.canvas = tasks.newTask(
+        cache.canvas = newBatchTask(room, "canvas",
             function(task)
                 -- The explicit map scale already determines physical texture pixels.
                 local canvas = love.graphics.newCanvas((room.width or 0) * resolutionScale,
                     (room.height or 0) * resolutionScale, {dpiscale = 1})
 
+                -- Report drawing errors after restoring the previous target.
+                local ok, message
                 canvas:renderTo(function()
                     if resolutionScale ~= 1 then
                         love.graphics.push()
                         love.graphics.scale(resolutionScale, resolutionScale)
                     end
 
-                    for depth, batch in ipairs(orderedBatches) do
-                        for _, drawable in ipairs(batch) do
-                            drawable:draw()
-                        end
-                    end
+                    ok, message = drawBorrowedBatches(orderedBatches)
 
                     if resolutionScale ~= 1 then
                         love.graphics.pop()
                     end
                 end)
 
-                tasks.update(canvas)
-            end,
-            nil,
-            batchingTasks,
-            {room = room}
+                if task.cancelled or not ok then
+                    canvas:release()
+                    if not ok then
+                        error(message, 0)
+                    end
+                else
+                    tasks.update(ownTarget(canvas))
+                end
+            end
         )
     end
 
-    return cache.canvas and cache.canvas.result, cache.canvas
+    return batchResult(cache.canvas), cache.canvas
 end
 
 -- Force the rooms canvas cache to be rendered
