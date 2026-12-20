@@ -261,7 +261,7 @@ function mapcoder.encodeValue(writer, value, lookup)
     encodingFunctions[type(value)](writer, value, lookup)
 end
 
-function mapcoder.encodeFile(path, data, header)
+function mapcoder.encodeFile(path, data, header, openOutput)
     header = header or "CELESTE MAP"
 
     local writer = binaryWriter()
@@ -291,18 +291,22 @@ function mapcoder.encodeFile(path, data, header)
     mapcoder.encodeTable(writer, data, lookupTable)
 
     local content = writer:getString()
-    local fh = io.open(path, "wb")
+    writer:close()
+    local fh, message = (openOutput or io.open)(path, "wb")
 
     if not fh then
-        writer:close()
-        error(string.format("mapcoder: cannot open '%s' for writing", tostring(path)))
+        error(string.format("mapcoder: cannot open '%s' for writing: %s", path, tostring(message)))
     end
 
-    fh:write(content)
-    fh:close()
-    writer:close()
+    -- Close even after a thrown write error. Buffered I/O can fail on close.
+    local ok, written, writeError = pcall(fh.write, fh, content)
+    local closed, closeError = fh:close()
+    assert(ok, written)
+    assert(written, writeError or "Map write failed")
+    assert(closed, closeError or "Map close failed")
 
     coroutine.yield()
+    return true
 end
 
 return mapcoder

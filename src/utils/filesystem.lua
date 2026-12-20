@@ -245,6 +245,7 @@ function filesystem.mkpath(path, mode)
     return true
 end
 
+filesystem.linkAttributes = lfs.symlinkattributes
 filesystem.chdir = lfs.chdir
 filesystem.dir = lfs.dir
 filesystem.rmdir = lfs.rmdir
@@ -255,7 +256,12 @@ function filesystem.changeDirectoryThenCallback(func, path, ...)
     local dirname = filesystem.dirname(path)
     local filename = filesystem.filename(path)
 
-    filesystem.chdir(dirname)
+    if dirname then
+        local changed, message = filesystem.chdir(dirname)
+        if not changed then
+            return nil, message
+        end
+    end
 
     -- pcall so the working directory is restored even when the callback fails:
     -- a stuck working directory breaks every relative path lookup afterwards
@@ -322,6 +328,15 @@ local ffi = require("ffi")
 local utf8 = require("utf8")
 local bit = require("bit")
 
+-- Staged saves are siblings of the destination. Never unlink the target
+-- to emulate replacement. Windows CRT rename rejects existing targets.
+function filesystem.replace(from, to)
+    if ffi.os == "Windows" then
+        return nil, "Windows file replacement unavailable"
+    end
+    return os.rename(from, to)
+end
+
 local isWindowsReparsePoint
 
 if ffi.os == "Windows" then
@@ -355,6 +370,35 @@ if ffi.os == "Windows" then
             end
 
             return buffer
+        end
+
+        ffi.cdef[[
+            int __stdcall MoveFileExW(const uint16_t *from, const uint16_t *to, unsigned long flags);
+            unsigned long __stdcall GetFullPathNameW(const uint16_t *path, unsigned long size,
+                uint16_t *buffer, uint16_t **filePart);
+        ]]
+
+        -- Windows CRT stat does not supply a usable directory inode. Ask
+        -- Windows to resolve relative paths, separators and dot components.
+        function filesystem.windowsPathKey(path)
+            local input = utf8ToUtf16(path:lower())
+            local size = kernel32.GetFullPathNameW(input, 0, nil, nil)
+            if size > 0 then
+                local buffer = ffi.new("uint16_t[?]", size)
+                local length = kernel32.GetFullPathNameW(input, size, buffer, nil)
+                if length > 0 and length < size then
+                    return ffi.string(buffer, length * 2)
+                end
+            end
+            return path:lower()
+        end
+
+        function filesystem.replace(from, to)
+            local MOVEFILE_REPLACE_EXISTING = 1
+            if kernel32.MoveFileExW(utf8ToUtf16(from), utf8ToUtf16(to), MOVEFILE_REPLACE_EXISTING) == 0 then
+                return nil, "MoveFileExW failed"
+            end
+            return true
         end
 
         isWindowsReparsePoint = function(path)
