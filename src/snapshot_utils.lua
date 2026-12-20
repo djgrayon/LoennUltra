@@ -177,6 +177,9 @@ local function applyRoomChanges(data, target, clearFirst)
             targetRoom[k] = utils.deepcopy(v)
         end
 
+        -- The next undo or redo must look up the name we just restored.
+        data.room = targetRoom.name
+
         celesteRender.invalidateRoomCache(targetRoom)
         celesteRender.forceRoomBatchRender(targetRoom, state)
 
