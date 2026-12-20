@@ -27,7 +27,6 @@ local effectStruct = require("structs.effect")
 local formUtils = require("ui.utils.forms")
 local atlases = require("atlases")
 local stylegroundPreviewData = require("styleground_preview")
-local logging = require("logging")
 
 local form = require("ui.forms.form")
 local tabbedWindow = require("ui.widgets.tabbed_window")
@@ -1093,15 +1092,11 @@ local function applyStyleState(map, state)
 
     -- Keep the open window in sync when the change is undone or redone
     if currentInteractionData and currentInteractionData.rebuildListItems then
-        pcall(logging.log, "INFO", "[diag] styleground.applyStyleState refresh=1", nil, true)
-
         currentInteractionData.listTarget = getDefaultListTarget()
 
         currentInteractionData.rebuildListItems()
         stylegroundWindow.updateStylegroundForm(currentInteractionData)
         stylegroundWindow.updateStylegroundPreview(currentInteractionData)
-    else
-        pcall(logging.log, "INFO", "[diag] styleground.applyStyleState refresh=0", nil, true)
     end
 end
 
@@ -1225,11 +1220,6 @@ local function addNewStyle(interactionData, formFields)
     local listElement = interactionData.stylegroundListElement
     local foreground = listElement == interactionData.stylegroundListElementFg
     local map = interactionData.map
-    -- Diagnostic: addNewStyle currently has no call site (the "New" dropdown was removed).
-    -- This line records whether a future entry point actually reaches it.
-    pcall(logging.log, "INFO", string.format("[diag] styleground.addNewLayer begin method=%s",
-        tostring(interactionData.addNewMethod and interactionData.addNewMethod.method)), nil, true)
-
     local method = interactionData.addNewMethod.method
     local commit = beginStyleEdit(map)
 
@@ -1307,8 +1297,6 @@ local function addNewStyle(interactionData, formFields)
         interactionData.rebuildListItems(listIndex + 1)
     end
 
-    pcall(logging.log, "INFO", "[diag] styleground.addNewLayer end ok=" .. tostring(newStyle ~= nil), nil, true)
-
     return not not newStyle
 end
 
@@ -1337,8 +1325,6 @@ local function selectStylesDeferred(interactionData, styles, list, primaryStyle)
             and list:setStyleSelection(styleSet, primaryStyle or styles[#styles])
 
         if not primaryItem then
-            pcall(logging.log, "INFO", "[diag] sg.pasteSkipForm", nil, true)
-
             return
         end
 
@@ -1711,9 +1697,6 @@ local function getStylegroundFormButtons(interactionData, formFields, formOption
             table.insert(buttons, addToGroupButton)
         end
     end
-
-    -- Diagnostic: 0 means the button row was built with no entries at all
-    pcall(logging.log, "INFO", string.format("[diag] styleground.buttons n=%d", #buttons), nil, true)
 
     local buttonRow = formHelper.getFormButtonRow(buttons, formFields, formOptions)
 
@@ -2559,9 +2542,6 @@ function stylegroundWindow.getStylegroundList(map, interactionData, fg)
     }
 
     local column, list = listWidgets.getList(function(element, listItem)
-        pcall(logging.log, "INFO", string.format("[diag] sg.select style=%s",
-            tostring(listItem and listItem.data and listItem.data.style)), nil, true)
-
         -- Selecting something else ends a pending form edit session (one undo step per session)
         stylegroundWindow.endAutoEdit(interactionData)
 
@@ -2778,9 +2758,6 @@ function stylegroundWindow.getStylegroundList(map, interactionData, fg)
         end
 
         if not primaryItem then
-            pcall(logging.log, "INFO", string.format("[diag] sg.setStyleSelection found=false children=%d",
-                #(self.children or {})), nil, true)
-
             return nil
         end
 
