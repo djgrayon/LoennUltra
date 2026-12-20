@@ -1,0 +1,2 @@
+entities.SafeRespawnCrumble/SafeRespawnCrumble.attributes.description.hasOutline=碎裂块不可见时，其所在位置是否显示轮廓。
+entities.SafeRespawnCrumble/SafeRespawnCrumble.attributes.name.hasOutline=显示轮廓

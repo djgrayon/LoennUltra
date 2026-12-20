@@ -1,0 +1,23 @@
+entities.ParrotHelper/FlagBerry.attributes.description.winged=玩家冲刺时，草莓会尝试竖直向上飞离屏幕。
+entities.ParrotHelper/FlagBerry.attributes.description.checkpointID=手动确定草莓在视觉上归入哪个检查点分区，使其在游戏过程中的开始菜单和关卡选择界面中显示。覆盖 Everest 的自动草莓 ID。（默认值 = -1）
+entities.ParrotHelper/FlagBerry.attributes.description.order=手动确定草莓在游戏过程中的开始菜单和关卡选择界面中的视觉排列顺序。覆盖 Everest 的自动草莓 ID。（默认值 = -1）
+entities.ParrotHelper/FlagBerry.attributes.description.flag=收集这颗草莓时应设置的 flag。
+entities.ParrotHelper/FlagBerry.attributes.description.set=收集时是设置还是取消设置 flag。
+entities.ParrotHelper/FlagBerryGold.attributes.description.winged=玩家冲刺时，这颗草莓会尝试竖直向上飞离屏幕。
+entities.ParrotHelper/FlagBerryGold.attributes.description.flag=收集这颗草莓时应设置的 flag。
+entities.ParrotHelper/FlagBerryGold.attributes.description.set=收集时是设置还是取消设置 flag。
+entities.ParrotHelper/FlagBerryMoon.attributes.description.checkpointID=手动确定草莓在视觉上归入哪个检查点分区，使其在游戏过程中的开始菜单和关卡选择界面中显示。覆盖 Everest 的自动草莓 ID。（默认值 = -1）
+entities.ParrotHelper/FlagBerryMoon.attributes.description.order=手动确定草莓在游戏过程中的开始菜单和关卡选择界面中的视觉排列顺序。覆盖 Everest 的自动草莓 ID。（默认值 = -1）
+entities.ParrotHelper/FlagBerryMoon.attributes.description.flag=收集这颗草莓时应设置的 flag。
+entities.ParrotHelper/FlagBerryMoon.attributes.description.set=收集时是设置还是取消设置 flag。
+entities.ParrotHelper/CustomFakeHeart.placements.description.custom_fake_heart=如同 Farewell 中的假心。收集时播放 Farewell 中的过场，对话可自定义。可以是任意颜色。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.presets=用于匹配原版游戏中的任意心。设为 None 可使用自定义颜色。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.color=为这颗心设置十六进制颜色。预设会覆盖此项。如果此字段为空，这颗心将无法保存属性。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.removeCameraTriggers=这颗心触发后是否移除相机触发器。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.flag=过场结束时这颗心应设置的 flag。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.fakeHeartDialog=在心破碎之前播放的对话 ID。
+entities.ParrotHelper/CustomFakeHeart.attributes.description.keepGoingDialog=在心破碎之后播放的对话 ID。
+entities.ParrotHelper/CustomFakeHeart.attributes.name.presets=预设
+entities.ParrotHelper/FlagBerry.attributes.name.set=设置
+entities.ParrotHelper/FlagBerryGold.attributes.name.set=设置
+entities.ParrotHelper/FlagBerryMoon.attributes.name.set=设置

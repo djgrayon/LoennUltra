@@ -1,0 +1,8 @@
+entities.LocksmithHelper/Door.attributes.name.copies=副本数
+entities.LocksmithHelper/Door.attributes.name.cursed=诅咒
+entities.LocksmithHelper/Door.attributes.name.eroded=侵蚀
+entities.LocksmithHelper/Door.attributes.name.frozen=冰冻
+entities.LocksmithHelper/Door.attributes.name.painted=涂漆
+entities.LocksmithHelper/Door.attributes.name.requirements=需求
+entities.LocksmithHelper/Door.attributes.name.spend=花费
+entities.LocksmithHelper/Key.attributes.name.keyColor=钥匙颜色

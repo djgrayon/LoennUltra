@@ -1,0 +1,7 @@
+entities.ShrimpHelper/BonkKrill.attributes.name.alreadyHitOnce=已命中一次
+entities.ShrimpHelper/BonkKrill.attributes.name.moreInteractions=更多交互
+entities.ShrimpHelper/BonkKrill.attributes.name.walkThrough=可穿过
+entities.ShrimpHelper/Shreo.attributes.name.TagFix=标签修复
+entities.ShrimpHelper/Shreo.attributes.name.removeDuplicates=移除重复项
+entities.ShrimpHelper/ShreoGate.attributes.name.ignoreRightShreo=忽略右侧 Shreo
+entities.ShrimpHelper/ShreoGate.attributes.name.openByDefault=默认开启

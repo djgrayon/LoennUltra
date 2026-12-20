@@ -1,0 +1,3 @@
+entities.PersistenceHelper/CorePuffer.attributes.name.glamFreezeFrames=Glam 冻结帧
+entities.PersistenceHelper/GlamNetuneToggle.attributes.name.onlyFire=仅限火模式
+entities.PersistenceHelper/GlamNetuneToggle.attributes.name.onlyIce=仅限冰模式

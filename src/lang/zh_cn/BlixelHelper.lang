@@ -1,0 +1,10 @@
+entities.BlixelHelper/ArbitraryShapeEntity.attributes.name.markerEffectPixels=标记效果像素
+entities.BlixelHelper/ArbitraryShapeEntity.attributes.name.markerInterval=标记间隔
+entities.BlixelHelper/ArbitraryShapeEntity.attributes.name.windingOrder=绕序
+entities.BlixelHelper/DashPulseBlock.attributes.name.pulseEndTime=脉冲结束时间
+entities.BlixelHelper/DashPulseBlock.attributes.name.pulseStrength=脉冲强度
+entities.BlixelHelper/DashPulseBlock.attributes.name.wallBouncePulse=撞墙反弹脉冲
+entities.BlixelHelper/DashPulseBlock.attributes.name.zeroPullStrength=零拉力强度
+entities.BlixelHelper/FactoryBounceBlock.attributes.name.moveDirections=移动方向
+entities.BlixelHelper/FactoryBounceBlock.attributes.name.reformTime=重组时间
+entities.BlixelHelper/FactoryBounceBlock.attributes.name.repulseFactor=斥力系数

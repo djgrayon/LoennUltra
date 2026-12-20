@@ -1,0 +1,7 @@
+entities.outback/portal.attributes.description.readyColor=传送门的颜色。
+entities.outback/portal.attributes.description.direction=传送门所面向的方向。
+entities.outback/portal.attributes.description.cooldownTimer=传送门在传送后处于不可触碰状态的秒数。\n通常，传送门只有在玩家位于其内部时才会进入冷却。\n（默认 0）
+entities.outback/timedtouchswitch.attributes.description.startDisappearTime=触碰开关失效所需的时间。
+entities.outback/portal.attributes.name.cooldownTimer=冷却时间
+entities.outback/portal.attributes.name.readyColor=就绪颜色
+entities.outback/timedtouchswitch.attributes.name.startDisappearTime=开始消失时间

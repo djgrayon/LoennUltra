@@ -1,0 +1,7 @@
+entities.CassetteHelper/CassetteController.attributes.name.beatIndexOffset=节拍索引偏移
+entities.CassetteHelper/CassetteController.attributes.name.beatsPerTick=每刻节拍数
+entities.CassetteHelper/CassetteController.attributes.name.cassetteSong=磁带曲目
+entities.CassetteHelper/CassetteController.attributes.name.leadingBeats=前导节拍
+entities.CassetteHelper/CassetteController.attributes.name.maxBeats=最大节拍数
+entities.CassetteHelper/CassetteController.attributes.name.ticksPerSwap=每次切换刻数
+entities.CassetteHelper/WonkyCassetteMusicController.attributes.name.cassetteSong=磁带曲目

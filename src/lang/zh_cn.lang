@@ -834,7 +834,7 @@ entities.playerSeeker.placements.name.player_seeker=Player Seeker
 
 # Chapter Checkpoint
 entities.checkpoint.attributes.name.bg=背景
-entities.checkpoint.attributes.description.inventory=决定从指定章节加载时玩家的物品状态。\\n 自动：沿用 Metadata 中的物品状态\\n Prologue：0 次冲刺，禁用梦境方块，背着背包，启用地面回复冲刺\\n Default：1 次冲刺，启用梦境方块，背着背包，启用地面回复冲刺\\n OldSite：1 次冲刺，禁用梦境方块，背着背包，启用地面回复冲刺\\n CH6End：2 次冲刺，启用梦境方块，背着背包，启用地面回复冲刺\\n TheSummit：2 次冲刺，启用梦境方块，不背背包，启用地面回复冲刺\\n Core：2 次冲刺，启用梦境方块，背着背包，禁用地面回复冲刺
+entities.checkpoint.attributes.description.inventory=决定从指定章节加载时玩家的物品状态。\\n 自动：沿用 Metadata 中的物品状态\\n Prologue：0 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n Default：1 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n OldSite：1 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n CH6End：2 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n TheSummit：2 次冲刺，启用果冻块，不背背包，启用地面回复冲刺\\n Core：2 次冲刺，启用果冻块，背着背包，禁用地面回复冲刺
 entities.checkpoint.attributes.description.dreaming=决定从指定章节加载时的梦境中状态。\\nAutomatic：沿用 Metadata 中的梦境中状态。
 entities.checkpoint.attributes.description.checkpointID=手动指定存档点在关卡选择界面中的排列顺序。此设置会覆盖 Everest 的自动存档点排序系统。（默认值：-1）
 entities.checkpoint.attributes.description.allowOrigin=是否允许该存档点在坐标为 (0, 0) 时由 Everest 自动设置，而不进行特殊处理。\n译者注：Everest 对位置放在 (0, 0) 的 checkpoint 有特殊处理、。勾上 Allow Origin 后就取消这种特殊处理，让它按普通存档点对待。\n特殊处理是指：Everest 遇到坐标正好在 (0, 0) 的 checkpoint 时，会把它当成默认占位，不把它当成玩家真正摆放的存档点。

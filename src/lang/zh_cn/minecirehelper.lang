@@ -1,0 +1,10 @@
+entities.MinecireHelper/CustomSummitCheckpoint.attributes.name.confettiColors=彩纸颜色
+entities.MinecireHelper/CustomSummitCheckpoint.attributes.name.firstDigit=第一位数字
+entities.MinecireHelper/CustomSummitCheckpoint.attributes.name.secondDigit=第二位数字
+entities.MinecireHelper/ThreeDigitSummitCheckpoint.attributes.name.confettiColors=彩纸颜色
+entities.MinecireHelper/ThreeDigitSummitCheckpoint.attributes.name.firstDigit=第一位数字
+entities.MinecireHelper/ThreeDigitSummitCheckpoint.attributes.name.secondDigit=第二位数字
+entities.MinecireHelper/ThreeDigitSummitCheckpoint.attributes.name.thirdDigit=第三位数字
+entities.MinecireHelper/WideCustomSummitCheckpoint.attributes.name.confettiColors=彩纸颜色
+entities.MinecireHelper/WideCustomSummitCheckpoint.attributes.name.firstDigit=第一位数字
+entities.MinecireHelper/WideCustomSummitCheckpoint.attributes.name.secondDigit=第二位数字

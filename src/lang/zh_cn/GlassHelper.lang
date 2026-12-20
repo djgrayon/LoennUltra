@@ -1,0 +1,3 @@
+entities.GlassHelper/ReverseBooster.attributes.description.red=决定泡泡是绿色的短距离类型，还是红色的无限距离类型。
+entities.GlassHelper/ReverseBooster.attributes.description.twistSprite=反向泡泡叠加层的贴图路径，相对于 Graphics/Atlases/Gameplay。默认值为 "objects/revBooster/twist/twist"。
+entities.GlassHelper/ReverseBooster.attributes.name.twistSprite=扭曲贴图

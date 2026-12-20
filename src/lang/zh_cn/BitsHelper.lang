@@ -1,0 +1,17 @@
+entities.BitsHelper/AlterEgoBlockField.attributes.description.blockIn=是否阻止 Alter Ego 切换进入该区域。
+entities.BitsHelper/AlterEgoBlockField.attributes.description.blockOut=是否阻止 Alter Ego 切换离开该区域。
+triggers.BitsHelper/BubbleEmitterFireTrigger.attributes.description.flag=要触发的发射器的 flag。如果留空，将触发所有发射器。
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.description.holdInteractions=是否允许互相抓取。
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.description.boopInteractions=是否允许互相踩头弹跳。
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.description.keySwitching=是否可以使用按键输入切换玩家。
+triggers.BitsHelper/AlterEgoRemoveTrigger.attributes.description.flag=如果该触发器移除了玩家，则会设置此 flag。
+entities.BitsHelper/AlterEgoBlockField.attributes.name.blockIn=阻止进入
+entities.BitsHelper/AlterEgoBlockField.attributes.name.blockOut=阻止离开
+entities.BitsHelper/FacingToggleSwapBlock.attributes.name.flip=翻转
+entities.BitsHelper/TimerFloatingBubbleEmitter.attributes.name.initialTimer=初始时间
+entities.BitsHelper/TimerFloatingBubbleEmitter.attributes.name.noSfx=无音效
+entities.BitsHelper/TriggerFloatingBubbleEmitter.attributes.name.noSfx=无音效
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.name.boopInteractions=踩头弹跳交互
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.name.holdInteractions=抓取交互
+triggers.BitsHelper/AlterEgoConfigTrigger.attributes.name.keySwitching=按键切换
+triggers.BitsHelper/AlterEgoTrigger.attributes.name.visualMode=视觉模式

@@ -1,0 +1,14 @@
+entities.Vithelpery/BumpSpring.placements.description.up=具有弹球特性的弹簧。
+entities.Vithelpery/BumpSpring.placements.description.right=具有弹球特性的弹簧。
+entities.Vithelpery/BumpSpring.placements.description.left=具有弹球特性的弹簧。
+entities.Vithelpery/BumpSpring.placements.description.down=具有弹球特性的弹簧。
+entities.Vithelpery/BumpSpring.attributes.description.direction=弹簧将你弹射的方向。
+entities.Vithelpery/BumpSpring.attributes.description.bounceType=弹簧弹射玩家的方式。\nBumper：以与弹球相同的方式，沿弹簧的轴向弹射玩家。\nBumperCancel：与“Bumper”相同，但你可以立即用冲刺取消弹射。\nSpring：以与普通弹簧相同的方式弹射玩家，但带有额外的顿帧。\nSpringBoost：与“Spring”相同，但按住对应方向的水平方向键会获得速度提升，类似于弹球。
+entities.Vithelpery/BumpSpring.attributes.description.cooldown=弹簧使用后需要保持未激活的时长。\n-1 会使弹簧只能使用一次。
+entities.Vithelpery/BumpSpring.attributes.description.attach=弹簧是否应附着在实心物上。
+entities.Vithelpery/CountBooster.placements.description.green=使用次数有限的泡泡。
+entities.Vithelpery/CountBooster.attributes.description.count=玩家可以使用该泡泡的次数。
+entities.Vithelpery/CountBooster.attributes.description.deadly=泡泡次数用尽后，如果玩家仍尝试使用它，是否会杀死玩家。\n若禁用，泡泡会在最后一次使用后直接消失。
+entities.Vithelpery/BumpSpring.attributes.name.bounceType=弹射类型
+entities.Vithelpery/CountBooster.attributes.name.count=次数
+entities.Vithelpery/CountBooster.attributes.name.deadly=致命

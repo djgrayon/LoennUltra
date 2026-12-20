@@ -1,0 +1,5 @@
+entities.Tetrahelper/SampleEntity.attributes.description.sampleProperty=实体的示例属性。
+triggers.Tetrahelper/SampleTrigger.attributes.description.sampleProperty=触发器的示例属性。
+entities.Tetrahelper/TimeWarpPortal.attributes.name.Target=目标
+triggers.Tetrahelper/SampleTrigger.attributes.name.sampleProperty=示例属性
+entities.Tetrahelper/SampleEntity.attributes.name.sampleProperty=示例属性

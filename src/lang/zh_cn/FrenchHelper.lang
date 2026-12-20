@@ -1,0 +1,10 @@
+entities.FrenchHelper/FancyTheoCrystal.attributes.name.crystalColor=水晶颜色
+entities.FrenchHelper/FrenchSeekerBarrier.attributes.name.particleDirection=粒子方向
+entities.FrenchHelper/FrenchSeekerBarrier.attributes.name.particleTransparency=粒子不透明度
+entities.FrenchHelper/FrenchSeekerBarrier.attributes.name.transparency=不透明度
+entities.FrenchHelper/FrenchSeekerBarrier.attributes.name.wavy=波动
+entities.FrenchHelper/ReskinnableMoveBlock.attributes.name.breakingBackground=碎裂背景
+entities.FrenchHelper/ReskinnableMoveBlock.attributes.name.buttonsColor=按钮颜色
+entities.FrenchHelper/ReskinnableMoveBlock.attributes.name.idleBackground=待机背景
+entities.FrenchHelper/StrongJelly.attributes.name.barrierBehavior=屏障行为
+entities.FrenchHelper/StrongJelly.attributes.name.jellyColor=水母颜色

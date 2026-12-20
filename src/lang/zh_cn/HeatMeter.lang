@@ -1,0 +1,4 @@
+entities.HeatMeter/HeatController.attributes.name.HeatDecreasePerSecond=每秒热量降低
+entities.HeatMeter/HeatController.attributes.name.HeatDecreasesInWater=水中降低热量
+entities.HeatMeter/HeatController.attributes.name.HeatIncreasePerSecond=每秒热量增加
+entities.HeatMeter/HeatController.attributes.name.HeatStopsBehindBackground=背景后停止升温

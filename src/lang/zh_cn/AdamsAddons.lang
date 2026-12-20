@@ -249,3 +249,7 @@ entities.AdamsAddons/SignalCrumbleBlock.attributes.name.outlineTexture=轮廓贴
 entities.AdamsAddons/SignalCrumbleBlock.attributes.name.spreadDelay=扩散延迟
 entities.AdamsAddons/TrailColorController.attributes.name.entityType=实体类型
 entities.AdamsAddons/FlagSeed.attributes.name.carryFlag=携带 flag
+entities.AdamsAddons/ParticleColorController.attributes.name.color=颜色 1
+entities.AdamsAddons/LonnBlock.attributes.name.offsetX=相机偏移 X
+entities.AdamsAddons/LonnBlock.attributes.name.offsetY=相机偏移 Y
+entities.AdamsAddons/FlagChangeDecal.attributes.name.animationSpeed=起始动画速度

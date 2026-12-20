@@ -1,0 +1,13 @@
+entities.DashToggleHelper/DashToggleBlock.placements.description.0dash=仅在玛德琳有 0 次冲刺时才可碰撞的方块。
+entities.DashToggleHelper/DashToggleBlock.placements.description.1dash=仅在玛德琳有 1 次冲刺时才可碰撞的方块。
+entities.DashToggleHelper/DashToggleBlock.placements.description.2dash=仅在玛德琳有 2 次冲刺时才可碰撞的方块。
+entities.DashToggleHelper/DashToggleBlock.placements.description.Ndash=仅在玛德琳有 N 次冲刺时才可碰撞的方块。
+entities.DashToggleHelper/DashToggleBlock.attributes.description.dashes=玛德琳需要有多少次冲刺才能与该方块碰撞。
+entities.DashToggleHelper/DashToggleBlock.attributes.description.prefix=此实体图形路径的第一部分。
+entities.DashToggleHelper/DashToggleStaticSpinner.placements.description.0dash=仅在玛德琳有 0 次冲刺时才会杀死玩家的圆刺。
+entities.DashToggleHelper/DashToggleStaticSpinner.placements.description.1dash=仅在玛德琳有 1 次冲刺时才会杀死玩家的圆刺。
+entities.DashToggleHelper/DashToggleStaticSpinner.placements.description.2dash=仅在玛德琳有 2 次冲刺时才会杀死玩家的圆刺。
+entities.DashToggleHelper/DashToggleStaticSpinner.placements.description.Ndash=仅在玛德琳有 N 次冲刺时才会杀死玩家的圆刺。
+entities.DashToggleHelper/DashToggleStaticSpinner.attributes.description.dashes=玛德琳需要有多少次冲刺才能与该圆刺碰撞。
+entities.DashToggleHelper/DashToggleStaticSpinner.attributes.description.prefix=此实体图形路径的第一部分。
+entities.DashToggleHelper/DashToggleStaticSpinner.attributes.description.attachToSolid=此实体是否应依附于实心物。

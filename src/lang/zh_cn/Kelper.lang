@@ -66,3 +66,5 @@ triggers.Kelper/ConfigureNailTrigger.attributes.name.groundRecoil=地面后坐�
 triggers.Kelper/ConfigureNailTrigger.attributes.name.swingCooldown=挥动冷却
 triggers.Kelper/NM.attributes.name.makeHittable=使其可被击中
 triggers.Kelper/NM.attributes.name.playTinkSound=播放 Tink 音效
+entities.Kelper/InteractableEntity.attributes.name.flipX=翻转实体 X 轴
+entities.Kelper/InteractableEntity.attributes.name.depth=深度

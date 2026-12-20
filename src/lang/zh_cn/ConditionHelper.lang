@@ -1,0 +1,10 @@
+entities.ConditionHelper/ConditionFlagController.placements.description.controller=当某个条件为真时设置一个 flag。
+entities.ConditionHelper/ConditionFlagController.attributes.description.condition=设置 flag 时必须为真的条件。
+entities.ConditionHelper/ConditionFlagController.attributes.description.flag=要设置的 flag。
+entities.ConditionHelper/ConditionFlagController.attributes.description.removeFlag=是否改为取消设置该 flag。
+triggers.ConditionHelper/ConditionFlagTrigger.placements.description.trigger=当玩家进入时，只要指定条件为真，就设置一个 flag。
+triggers.ConditionHelper/ConditionFlagTrigger.attributes.description.condition=设置 flag 时必须为真的条件。
+triggers.ConditionHelper/ConditionFlagTrigger.attributes.description.flag=要设置的 flag。
+triggers.ConditionHelper/ConditionFlagTrigger.attributes.description.removeFlag=是否改为取消设置该 flag。
+triggers.ConditionHelper/ConditionFlagTrigger.attributes.description.onLeave=是否在玩家离开此触发器时激活，而不是在进入时激活。
+triggers.ConditionHelper/ConditionFlagTrigger.attributes.name.onLeave=离开时

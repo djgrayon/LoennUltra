@@ -1,0 +1,6 @@
+entities.rushHelper/abilityCard.attributes.name.cardType=卡牌类型
+entities.rushHelper/demon.attributes.name.dashRestores=冲刺恢复次数
+entities.rushHelper/rushGoal.attributes.name.timeLimit=时间限制
+entities.rushHelper/rushGoal.attributes.name.warpTo=传送至
+entities.rushHelper/rushGoal.attributes.name.warpToWithGolden=带金传送
+entities.rushHelper/rushLevelTitle.attributes.name.subtitle=副标题

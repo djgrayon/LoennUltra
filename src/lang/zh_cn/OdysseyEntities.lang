@@ -1,0 +1,3 @@
+entities.OdysseyEntities/zipSpirit.placements.description.zipSpirit=玩家靠近节点时，它会冲向该节点。接触即杀死玩家，但玩家在绿色或黄色状态下冲刺撞向它时会被弹开。
+entities.OdysseyEntities/merryanaBoss.placements.description.merryanaBoss=投掷临时 Swap 块进行攻击。
+entities.OdysseyEntities/merryanaBoss.attributes.name.startHit=初始受击

@@ -1,0 +1,10 @@
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.placements.description.main=在暂停菜单画面中显示或隐藏草莓。
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.attributes.description.mode=如何修改显示的草莓。
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.attributes.description.list=要添加、移除或设置的章节 ID 列表。
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.attributes.description.onEnter=是在玩家进入时触发，还是在离开时触发。
+triggers.ReallyBigHelper/SetEndScreenTrigger.placements.description.name=结局画面的名称（应位于 .reallybig.meta 文件的 EndScreens 部分中）。
+triggers.ReallyBigHelper/SetEndScreenTrigger.placements.description.clear=是否清除自定义结局画面（将其恢复为默认结局画面）。
+triggers.ReallyBigHelper/SetEndScreenTrigger.attributes.description.onEnter=是在玩家进入时触发，还是在离开时触发。
+triggers.ReallyBigHelper/SetEndScreenTrigger.attributes.name.onEnter=进入时
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.attributes.name.list=列表
+triggers.ReallyBigHelper/ShowHideChapterBerriesTrigger.attributes.name.onEnter=进入时

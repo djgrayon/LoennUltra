@@ -1,0 +1,17 @@
+entities.TeraHelper/activeTera.attributes.name.active=启用
+entities.TeraHelper/activeTera.attributes.name.tera=Tera
+entities.TeraHelper/teraBarrier.attributes.name.tera=Tera
+entities.TeraHelper/teraBooster.attributes.name.tera=Tera
+entities.TeraHelper/teraCoreBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraCrystal.attributes.name.tera=Tera
+entities.TeraHelper/teraDashBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraDreamBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraFallingBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraKevinBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraMoveBlock.attributes.name.fast=快速
+entities.TeraHelper/teraMoveBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraRefill.attributes.name.shield=护盾
+entities.TeraHelper/teraRefill.attributes.name.tera=Tera
+entities.TeraHelper/teraSwapBlock.attributes.name.tera=Tera
+entities.TeraHelper/teraTouchSwitch.attributes.name.tera=Tera
+entities.TeraHelper/teraZipMover.attributes.name.tera=Tera

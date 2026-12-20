@@ -1,0 +1,5 @@
+entities.StunningHelper/CustomOffsetSpinner.attributes.name.dust=煤球
+triggers.StunningHelper/TimeActiveTrigger.attributes.name.OnEnter=进入时
+triggers.StunningHelper/TimeActiveTrigger.attributes.name.OnLeave=离开时
+triggers.StunningHelper/TimeActiveTrigger.attributes.name.OnStay=停留时
+triggers.StunningHelper/TimeActiveTrigger.attributes.name.TimeActive=激活时间

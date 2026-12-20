@@ -1,0 +1,12 @@
+entities.achievementHelper/achievementController.placements.description.controller=满足特定条件时授予一项成就。
+entities.achievementHelper/achievementController.attributes.description.condition=授予此成就必须满足的条件。留空表示无条件。
+entities.achievementHelper/achievementController.attributes.description.modName=此成就所属的 mod。\n必须与 AchievementHelperAchievements.yaml 中的 Mod 字段匹配。
+entities.achievementHelper/achievementController.attributes.description.achievementName=成就的内部名称。\n必须与 AchievementHelperAchievements.yaml 中的 Name 字段匹配。
+triggers.achievementHelper/triggerAchievement.placements.description.trigger=当玩家进入且满足特定条件时，授予一项成就。
+triggers.achievementHelper/triggerAchievement.attributes.description.condition=授予此成就必须满足的条件。留空表示无条件。
+triggers.achievementHelper/triggerAchievement.attributes.description.modName=此成就所属的 mod。\n必须与 AchievementHelperAchievements.yaml 中的 Mod 字段匹配。
+triggers.achievementHelper/triggerAchievement.attributes.description.achievementName=成就的内部名称。\n必须与 AchievementHelperAchievements.yaml 中的 Name 字段匹配。
+entities.achievementHelper/achievementController.attributes.name.achievementName=成就名称
+entities.achievementHelper/achievementController.attributes.name.modName=mod 名称
+triggers.achievementHelper/triggerAchievement.attributes.name.achievementName=成就名称
+triggers.achievementHelper/triggerAchievement.attributes.name.modName=mod 名称

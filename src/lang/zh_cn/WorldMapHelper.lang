@@ -1,0 +1,13 @@
+entities.WorldMapHelper/ExitListener.attributes.name.BoundExit=绑定出口
+entities.WorldMapHelper/WorldMapNode.attributes.name.CustomColor=自定义颜色
+entities.WorldMapHelper/WorldMapNode.attributes.name.CustomImage=自定义图片
+entities.WorldMapHelper/WorldMapNode.attributes.name.Destination=目的地
+entities.WorldMapHelper/WorldMapNode.attributes.name.DisplayText=显示文本
+entities.WorldMapHelper/WorldMapNode.attributes.name.ExitCount=出口数量
+entities.WorldMapHelper/WorldMapNode.attributes.name.NodeColor=节点颜色
+entities.WorldMapHelper/WorldMapNode.attributes.name.StartingPoint=起点
+entities.WorldMapHelper/WorldMapNode.attributes.name.WarpID=传送 ID
+entities.WorldMapHelper/WorldMapNode.attributes.name.WarpNode=传送节点
+entities.WorldMapHelper/WorldMapPath.attributes.name.BoundExit=绑定出口
+entities.WorldMapHelper/WorldMapPath.attributes.name.UnlockEventDirection=解锁事件方向
+entities.WorldMapHelper/WorldMapPath.attributes.name.UnlockEventOrder=解锁事件顺序

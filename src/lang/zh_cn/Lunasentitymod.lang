@@ -1,0 +1,13 @@
+entities.Entities/SampleEntity.attributes.description.sampleProperty=实体的示例属性。
+triggers.Entities/SampleTrigger.attributes.description.sampleProperty=触发器的示例属性。
+entities.Entities/Bubble.attributes.name.sampleProperty=示例属性
+entities.Entities/Bubble2.attributes.name.sampleProperty=示例属性
+entities.Entities/Kaizo.attributes.name.sampleProperty=示例属性
+entities.Entities/SampleEntity.attributes.name.sampleProperty=示例属性
+entities.Entities/Timer.attributes.name.sampleProperty=示例属性
+entities.Entities/Twister.attributes.name.sampleProperty=示例属性
+entities.Entities/secret.attributes.name.sampleProperty=示例属性
+entities.Entities/secret.attributes.name.tpy=类型
+entities.Entities/slots.attributes.name.sampleProperty=示例属性
+entities.Entities/turnblockk.attributes.name.sampleProperty=示例属性
+triggers.Entities/SampleTrigger.attributes.name.sampleProperty=示例属性

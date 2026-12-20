@@ -1,0 +1,3 @@
+entities.AuraHelper/Health.attributes.name.symbol=符号
+entities.AuraHelper/Lantern.attributes.name.HP=生命值
+entities.AuraHelper/Shovel.attributes.name.face=朝向

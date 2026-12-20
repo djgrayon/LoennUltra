@@ -1,0 +1,5 @@
+triggers.ScaleHelper/ScaleSettings.attributes.name.actorWeight=角色权重
+triggers.ScaleHelper/ScaleSettings.attributes.name.ballLauchSpeed=球体发射速度
+triggers.ScaleHelper/ScaleSettings.attributes.name.damping=阻尼
+triggers.ScaleHelper/ScaleSettings.attributes.name.objDensity=物体密度
+triggers.ScaleHelper/ScaleSettings.attributes.name.scaleGravity=重力缩放

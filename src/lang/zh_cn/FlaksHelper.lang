@@ -1,0 +1,4 @@
+entities.FlaksHelper/CurvedZipMover.attributes.name.easingReturn=返回缓动
+entities.FlaksHelper/CurvedZipMover.attributes.name.returnToStart=返回起点
+entities.FlaksHelper/CurvedZipMover.attributes.name.velocity=速度
+entities.FlaksHelper/CurvedZipMover.attributes.name.velocityReturn=返回速度

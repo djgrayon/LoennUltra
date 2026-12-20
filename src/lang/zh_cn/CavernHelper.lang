@@ -1,0 +1,11 @@
+entities.cavern/crystalbomb.attributes.description.respawnTime=爆炸后重现所需的时间。
+entities.cavern/crystalbomb.attributes.description.explodeTime=引燃后到爆炸所需的时间。
+entities.cavern/crystalbomb.attributes.description.explodeOnSpawn=是否在未触碰的情况下立即进入引爆状态。
+entities.cavern/crystalbomb.attributes.description.respawnOnExplode=是否在爆炸后重现。
+entities.cavern/crystalbomb.attributes.description.breakDashBlocks=是否在破坏神庙块的同时也破坏冲刺块。
+entities.cavern/crystalbomb.attributes.description.legacyMode=若勾选，将禁用抛接物的碰撞体检查（触碰开关收集等）。\n还会使炸弹在屏幕切换时消失。
+entities.cavern/crystalbomb.attributes.name.breakDashBlocks=破坏冲刺块
+entities.cavern/crystalbomb.attributes.name.explodeOnSpawn=生成时引爆
+entities.cavern/crystalbomb.attributes.name.explodeTime=爆炸时间
+entities.cavern/crystalbomb.attributes.name.legacyMode=旧版模式
+entities.cavern/crystalbomb.attributes.name.respawnOnExplode=爆炸后重现

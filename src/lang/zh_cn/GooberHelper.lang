@@ -24,3 +24,4 @@ entities.GooberHelper/Waterfall.attributes.description.waterLayerDistance=水层
 entities.GooberHelper/Waterfall.attributes.description.splashDensity=每像素宽度生成的水花数量。
 triggers.GooberHelper/ZeroFrameProtector.placements.description.zeroFrameProtector=防止玩家以零帧方式触发某些输入：将玩家传送到触发器外侧。适用于 RCB、demo 等操作。
 triggers.GooberHelper/ZeroFrameProtector.attributes.description.mode=玩家应从哪个方向进入触发器。
+entities.GooberHelper/FluidSimulation.attributes.name.🐸READ_THIS_TEXTBOX🐸=🐸阅读此说明🐸

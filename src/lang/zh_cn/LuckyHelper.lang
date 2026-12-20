@@ -164,7 +164,7 @@ entities.LuckyHelper/QuantumContainer.attributes.description.ignoreContainerBoun
 entities.LuckyHelper/Ball.attributes.description.holdable=是否可以拿起并投掷球。
 entities.LuckyHelper/Ball.attributes.description.noDuplicateSelf=你拿起球 A，走出房间再进入，球会消失吗？
 entities.LuckyHelper/Ball.attributes.description.noDuplicateOthers=你拿起球 A 走到其他房间时，是否应移除其他房间中的球 B、球 C？
-entities.LuckyHelper/Ball.attributes.description.slowFall=让球表现得像果冻一样。
+entities.LuckyHelper/Ball.attributes.description.slowFall=让球表现得像水母一样。
 entities.LuckyHelper/Ball.attributes.description.slowRun=拿着球是否会让玩家减速。
 entities.LuckyHelper/Ball.attributes.description.destroyable=球在接触新浪屏障或掉入地面时是否会被摧毁。
 entities.LuckyHelper/Ball.attributes.description.respawn=容器被摧毁后（被新浪屏障摧毁或掉落）是否会重生。

@@ -1,0 +1,3 @@
+entities.pogsmod/Sensor.attributes.name.OffTexture=关闭贴图
+entities.pogsmod/Sensor.attributes.name.OnTexture=开启贴图
+entities.pogsmod/SoundToggleBlock.attributes.name.invertedBehaviour=反转行为

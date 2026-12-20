@@ -1,0 +1,9 @@
+entities.MoladanHelper/PlayerChain.attributes.description.radius=该区域的大小。这也将是所连接绳索的长度。
+entities.MoladanHelper/PlayerChain.attributes.description.color=圆圈的颜色。
+entities.MoladanHelper/PlayerChain.attributes.description.pullStrength=这根绳索拉动玩家的力度。
+entities.MoladanHelper/PlayerChain.attributes.description.criticalForceForGrab=绳索需要施加多大的力，才会将玩家从抓取状态中拉出。
+entities.MoladanHelper/PlayerChain.attributes.description.criticalForceToBreak=绳索在崩断前能承受多大的力。
+entities.MoladanHelper/PlayerChain.attributes.name.criticalForceForGrab=抓取临界力
+entities.MoladanHelper/PlayerChain.attributes.name.criticalForceToBreak=断裂临界力
+entities.MoladanHelper/PlayerChain.attributes.name.pullStrength=拉动强度
+entities.MoladanHelper/PuzzleLaserReceiver.attributes.name.flagName=flag 名称

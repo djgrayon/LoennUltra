@@ -1,0 +1,8 @@
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.description.controlTiles=是否控制砖块的布局。
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.description.controlTileEntities=是否控制砖块实体的砖块布局。
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.description.controlEffects=是否控制跨传送的效果。
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.description.controlDecals=是否控制简单动画贴花的外观。
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.name.controlDecals=控制贴花
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.name.controlEffects=控制效果
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.name.controlTiles=控制砖块
+entities.TileLayoutAnchor/TileLayoutAnchor.attributes.name.controlTileEntities=控制砖块实体

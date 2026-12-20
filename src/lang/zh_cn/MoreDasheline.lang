@@ -1,0 +1,14 @@
+entities.MoreDasheline/SpecialRefill.attributes.description.directory=贴图所在目录的路径（相对于 Atlases/Gameplay/）。
+entities.MoreDasheline/SpecialRefill.attributes.description.oneUse=此水晶是否会在使用一次后消失。
+entities.MoreDasheline/SpecialRefill.attributes.description.dashes=要恢复到的冲刺次数。
+entities.MoreDasheline/SpecialRefill.attributes.description.particleColor=粒子的十六进制颜色。
+entities.MoreDasheline/SpecialRefill.attributes.name.onPlayersfx=玩家触碰音效
+entities.MoreDasheline/SpecialRefill.attributes.description.onPlayersfx=玩家触碰此水晶时播放的音效。
+entities.MoreDasheline/SpecialRefill.attributes.name.respawnsfx=重现音效
+entities.MoreDasheline/SpecialRefill.attributes.description.respawnsfx=水晶重现时播放的音效。
+entities.MoreDasheline/SpecialRefill.attributes.description.refillStamina=此水晶是否也会恢复体力。
+triggers.MoreDasheline/MaxDashTrigger.attributes.description.dashes=要设置的最大冲刺次数。
+triggers.MoreDasheline/HairColorTrigger.attributes.description.dashes=玩家需要拥有的冲刺次数，达到后发色变化才会生效。
+triggers.MoreDasheline/HairColorTrigger.attributes.description.color=当玩家拥有 "dashes" 属性所指定数量的冲刺时，用于头发的十六进制颜色。
+triggers.MoreDasheline/HairColorTrigger.attributes.description.reset=是否为指定冲刺次数重置发色。\n如果为 true，More Dasheline 将停止覆盖颜色，设置/其他头发 mod 将接管。
+triggers.MoreDasheline/HairColorTrigger.attributes.name.reset=重置

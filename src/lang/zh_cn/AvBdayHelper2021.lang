@@ -1,0 +1,6 @@
+entities.AvBdayHelper/Ball.attributes.name.mute=静音
+entities.AvBdayHelper/Ball.attributes.name.pattern=模式
+entities.AvBdayHelper/Ball.attributes.name.speedY=Y 速度
+triggers.AvBdayHelper/ChangeCameraAngleTrigger.attributes.name.angle=角度
+triggers.AvBdayHelper/FadeCameraAngleTrigger.attributes.name.angleAddFrom=角度增量起点
+triggers.AvBdayHelper/FadeCameraAngleTrigger.attributes.name.angleAddTo=角度增量终点

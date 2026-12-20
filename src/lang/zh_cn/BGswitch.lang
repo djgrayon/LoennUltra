@@ -1,0 +1,9 @@
+entities.bgSwitch/bgModeToggle.attributes.description.onlyOff=开关是否只能关闭 BG 模式。
+entities.bgSwitch/bgModeToggle.attributes.description.onlyOn=开关是否只能开启 BG 模式。
+entities.bgSwitch/bgModeToggle.attributes.description.persistent=BG 模式在死亡后是否保持，而不是重置为初始进入房间时的状态。
+triggers.bgSwitch/bgTrigger.attributes.description.mode=进入触发器时应使用的 BG 模式。
+triggers.bgSwitch/bgTrigger.attributes.description.persistent=BG 模式在死亡后是否保持，而不是重置为初始进入房间时的状态。
+triggers.bgSwitch/bgTrigger.attributes.description.playEffects=触发器在更改模式时是否播放效果。
+entities.bgSwitch/bgModeToggle.attributes.name.onlyOff=仅关闭
+entities.bgSwitch/bgModeToggle.attributes.name.onlyOn=仅开启
+triggers.bgSwitch/bgTrigger.attributes.name.playEffects=播放效果

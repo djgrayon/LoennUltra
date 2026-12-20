@@ -1,0 +1,9 @@
+entities.AltSidesHelper/AltSideCassette.attributes.description.altSideToUnlock=要解锁的地图 ID（Maps/ 下的路径，不含 .bin）。
+triggers.AltSidesHelper/AltSideUnlockTrigger.attributes.description.altSideToUnlock=要解锁的地图 ID（Maps/ 下的路径，不含 .bin）。
+entities.AltSidesHelper/AltSideCassette.attributes.description.spritePath=游戏中使用的贴图路径，相对于 Graphics/Atlases/Gameplay/。默认为 collectables/leppa/AltSidesHelper/dside_cassette/；使用原版贴图为 collectables/cassette/。
+entities.AltSidesHelper/AltSideCassette.attributes.description.unlockText=以逗号分隔的对话键列表，用于解锁过场中显示的字幕。默认为 leppa_AltSidesHelper_dside_unlocked（“D 面已解锁”）。使用原版文本则为 OVERWORLD_REMIX_UNLOCKED（“B 面已解锁”）。
+entities.AltSidesHelper/AltSideCassette.attributes.description.menuSprite=解锁过场中显示的图像。默认为 collectables/leppa/AltSidesHelper/dside_cassette。使用原版贴图为 collectables/cassette。
+entities.AltSidesHelper/AltSideCassette.attributes.name.altSideToUnlock=待解锁替代面
+entities.AltSidesHelper/AltSideCassette.attributes.name.menuSprite=菜单贴图
+entities.AltSidesHelper/AltSideCassette.attributes.name.unlockText=解锁文本
+triggers.AltSidesHelper/AltSideUnlockTrigger.attributes.name.altSideToUnlock=待解锁替代面

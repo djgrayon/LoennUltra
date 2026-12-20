@@ -1,0 +1,2 @@
+entities.MayMayHelper/RecallRefill.attributes.name.recallDelay=回忆延迟
+entities.MayMayHelper/RecallRefill.attributes.description.recallDelay=回忆幽灵落后于玩家的秒数。
