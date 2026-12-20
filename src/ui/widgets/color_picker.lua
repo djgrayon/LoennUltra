@@ -100,8 +100,7 @@ end
 
 
 local function getColorPickerSlider(h, s, v, width, height)
-    local canvas = love.graphics.newCanvas(width, height)
-    local imageData = canvas:newImageData()
+    local imageData = love.image.newImageData(width, height)
 
     imageData:mapPixel(function(x, y, r, g, b, a)
         local hue = x / (width - 1)

@@ -1238,9 +1238,22 @@ function celesteRender.getCanvasResolutionScale()
     return canvasResolutionScale()
 end
 
+local maxTextureSize = love.graphics.getSystemLimits().texturesize
+
+-- Use map pixels if supersampling would exceed the GPU limit. Rooms that
+-- cannot fit even at native resolution use the existing live batch path.
+local function roomCanvasScale(room)
+    local extent = math.max(room.width or 0, room.height or 0)
+    if extent > maxTextureSize then
+        return nil
+    end
+
+    local scale = canvasResolutionScale()
+    return extent * scale <= maxTextureSize and scale or 1
+end
+
 -- Return the canvas if it is ready, otherwise make a task for it
-local function getRoomCanvas(room, state, selected)
-    local viewport = state.viewport
+local function getRoomCanvas(room, state, resolutionScale)
     local orderedBatches = celesteRender.getRoomBatches(room, state)
     local roomName = room.name
 
@@ -1252,11 +1265,11 @@ local function getRoomCanvas(room, state, selected)
     end
 
     if orderedBatches and not cache.canvas then
-        local resolutionScale = canvasResolutionScale()
-
         cache.canvas = tasks.newTask(
             function(task)
-                local canvas = love.graphics.newCanvas((room.width or 0) * resolutionScale, (room.height or 0) * resolutionScale)
+                -- The explicit map scale already determines physical texture pixels.
+                local canvas = love.graphics.newCanvas((room.width or 0) * resolutionScale,
+                    (room.height or 0) * resolutionScale, {dpiscale = 1})
 
                 canvas:renderTo(function()
                     if resolutionScale ~= 1 then
@@ -1293,7 +1306,12 @@ function celesteRender.forceRoomCanvasRender(room, state, selected)
         return
     end
 
-    local canvas, task = getRoomCanvas(room, state, selected)
+    local resolutionScale = roomCanvasScale(room)
+    if not resolutionScale then
+        return
+    end
+
+    local canvas, task = getRoomCanvas(room, state, resolutionScale)
 
     if not canvas and task then
         tasks.processTask(task)
@@ -1540,7 +1558,8 @@ function celesteRender.drawRoom(room, state, selected, visible)
     -- This should start regardless of the room being visible or not
     local redrawRoom = selected or ALWAYS_REDRAW_UNSELECTED_ROOMS
     local viewport = state.viewport
-    local canvas = not redrawRoom and getRoomCanvas(room, state, selected)
+    local resolutionScale = not redrawRoom and roomCanvasScale(room)
+    local canvas = resolutionScale and getRoomCanvas(room, state, resolutionScale)
 
     if visible or selected then
         local roomX = room.x or 0
@@ -1565,14 +1584,18 @@ function celesteRender.drawRoom(room, state, selected, visible)
             if redrawRoom then
                 drawRoomFromBatches(room, state, selected)
 
-            else
+            elseif roomVisibleWidth > 2 and roomVisibleHeight > 2 then
                 if canvas then
-                    -- No need to draw the canvas if we can only see the border
-                    if roomVisibleWidth > 2 and roomVisibleHeight > 2 then
-                        local resolutionScale = canvasResolutionScale()
+                    love.graphics.draw(canvas, 0, 0, 0, 1 / resolutionScale, 1 / resolutionScale)
 
-                        love.graphics.draw(canvas, 0, 0, 0, 1 / resolutionScale, 1 / resolutionScale)
-                    end
+                elseif not resolutionScale then
+                    -- Match the clipping normally provided by the room canvas.
+                    local x, y = love.graphics.transformPoint(0, 0)
+                    love.graphics.push("all")
+                    love.graphics.intersectScissor(math.floor(x), math.floor(y),
+                        math.ceil(roomVisibleWidth), math.ceil(roomVisibleHeight))
+                    drawRoomFromBatches(room, state, selected)
+                    love.graphics.pop()
                 end
             end
 

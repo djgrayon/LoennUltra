@@ -72,7 +72,7 @@ local function loadBasePreview(index)
     local scale = math.min(CELL_WIDTH / imageWidth, CELL_HEIGHT / imageHeight)
     local drawWidth, drawHeight = imageWidth * scale, imageHeight * scale
 
-    local canvas = love.graphics.newCanvas(CELL_WIDTH, CELL_HEIGHT)
+    local canvas = love.graphics.newCanvas(CELL_WIDTH, CELL_HEIGHT, {dpiscale = 1})
     local previousCanvas = love.graphics.getCanvas()
 
     canvas:renderTo(function()
