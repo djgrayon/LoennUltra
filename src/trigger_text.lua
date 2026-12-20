@@ -15,8 +15,9 @@ local CENTER_TOLERANCE = 7
 local NEIGHBOUR_PADDING = 3
 local NEIGHBOUR_PADDING_MAX = 6
 
-local roomRects = {}
-local roomSignatures = {}
+-- Room names can be reused across documents. Neither the room nor its
+-- trigger objects should be kept alive by the label cache.
+local roomLayouts = setmetatable({}, {__mode = "k"})
 
 -- --------------------------------------------------------------------------
 -- Text rectangle
@@ -318,91 +319,95 @@ end
 -- Per room cache
 -- --------------------------------------------------------------------------
 
--- Computes (and caches) where every trigger label is drawn in the room.
---
--- This runs on every frame that rebuilds the room batches, so it first checks a
--- cheap signature and only runs the (quadratic) overlap solver when a label
--- actually changed.
+-- A handler can derive its label from arbitrary fields or language data.
+-- Compare the actual displayed text and ordered geometry before solving.
 function triggerText.updateRoom(room, triggerList)
-    local roomName = room.name
     local triggers = require("triggers")
-
-    -- Same size the label is drawn with, otherwise the boxes and the overlap
-    -- solver work with the wrong text metrics
     local fontSize = fonts.size(triggers.getTriggerFontSize(room))
     local font = fonts.font
+    local settings = configs.font
+    local layout = roomLayouts[room]
 
-    -- Cheap numeric signature: this runs on every frame that the room batches
-    -- are requested, so it must not build strings or call into trigger text.
-    -- The font size is part of it: selecting a room changes the label size
-    local signature = #triggerList * 37 + math.floor(fontSize * 1000)
-
-    for index, trigger in ipairs(triggerList) do
-        signature = signature * 31
-            + (trigger.x or 0) * 3
-            + (trigger.y or 0) * 5
-            + (trigger.width or 16) * 7
-            + (trigger.height or 16) * 11
-
-        signature = signature % 1000000007
+    if not layout or #layout.inputs ~= #triggerList or layout.font ~= font or layout.size ~= fontSize
+        or layout.lineHeight ~= font:getLineHeight() or layout.width ~= room.width or layout.height ~= room.height
+        or layout.extrude ~= settings.extrudeOverlappingTriggerText
+        or layout.ignoreOutside ~= settings.ignoreOutOfRoomTextExtruding then
+        layout = {
+            inputs = {}, font = font, size = fontSize, lineHeight = font:getLineHeight(),
+            width = room.width, height = room.height,
+            extrude = settings.extrudeOverlappingTriggerText,
+            ignoreOutside = settings.ignoreOutOfRoomTextExtruding
+        }
     end
 
-    signature = signature + (fonts.useHires and 0.5 or 0)
-
-    if roomSignatures[roomName] == signature then
-        return
-    end
-
-    roomSignatures[roomName] = signature
-
-    local rects = {}
-    local byTrigger = {}
-
+    local byTrigger = layout.byTrigger
     for index, trigger in ipairs(triggerList) do
         local text = triggers.triggerText(room, trigger)
         local x, y = trigger.x or 0, trigger.y or 0
         local width, height = trigger.width or 16, trigger.height or 16
+        local input = layout.inputs[index]
 
-        x, y, width, height = triggerText.stretchRect(x, y, width, height, text, fontSize)
-        rects[index] = triggerText.getRect(text, x, y, width, height, font, fontSize)
+        if not input or input.text ~= text or input.x ~= x or input.y ~= y
+            or input.width ~= width or input.height ~= height then
+            layout.inputs[index] = {text = text, x = x, y = y, width = width, height = height}
+            layout.rects = nil
+        end
+
+        if layout.rects and byTrigger and byTrigger[trigger] ~= layout.rects[index] then
+            byTrigger = nil
+        end
     end
 
-    if configs.font.extrudeOverlappingTriggerText then
-        extrude(rects, {x = 0, y = 0, width = room.width or 0, height = room.height or 0})
+    if not layout.rects then
+        local rects = {}
+        for index, input in ipairs(layout.inputs) do
+            local x, y, width, height = triggerText.stretchRect(input.x, input.y, input.width, input.height, input.text, fontSize)
+            rects[index] = triggerText.getRect(input.text, x, y, width, height, font, fontSize)
+        end
+
+        if layout.extrude then
+            extrude(rects, {x = 0, y = 0, width = room.width or 0, height = room.height or 0})
+        end
+        layout.rects = rects
+        byTrigger = nil
     end
 
-    for index, trigger in ipairs(triggerList) do
-        byTrigger[trigger] = rects[index]
+    -- Replacements and swaps with identical layout inputs only need rebinding.
+    if not byTrigger then
+        byTrigger = setmetatable({}, {__mode = "k"})
+        for index, trigger in ipairs(triggerList) do
+            byTrigger[trigger] = layout.rects[index]
+        end
+        layout.byTrigger = byTrigger
+        roomLayouts[room] = layout
     end
-
-    roomRects[roomName] = byTrigger
 end
 
 function triggerText.invalidate(room)
-    if room and room.name then
-        roomSignatures[room.name] = nil
+    if room then
+        roomLayouts[room] = nil
     end
 end
 
 function triggerText.getOffset(trigger, room)
-    local rects = room and roomRects[room.name]
+    local layout = roomLayouts[room]
+    local rect = layout and layout.byTrigger[trigger]
 
-    if not rects or not rects[trigger] then
+    if not rect then
         return 0, 0
     end
 
-    return rects[trigger].offsetX or 0, rects[trigger].offsetY or 0
+    return rect.offsetX or 0, rect.offsetY or 0
 end
 
--- Returns the trigger whose label contains the point, if any
+-- A click can arrive after a mutation but before the next batch rebuild.
 function triggerText.findTriggerAt(room, x, y)
-    local rects = roomRects[room.name]
-
-    if not rects then
+    if not room.triggers then
         return nil
     end
 
-    for trigger, rect in pairs(rects) do
+    triggerText.updateRoom(room, room.triggers)
+    for trigger, rect in pairs(roomLayouts[room].byTrigger) do
         if x >= rect.x and x < rect.x + rect.width and y >= rect.y and y < rect.y + rect.height then
             return trigger
         end
@@ -411,8 +416,7 @@ end
 
 function triggerText.clearCache()
     textLayout.clearCache()
-    roomRects = {}
-    roomSignatures = {}
+    roomLayouts = setmetatable({}, {__mode = "k"})
 end
 
 -- Text metrics change with the font, and so do the cached label rectangles
