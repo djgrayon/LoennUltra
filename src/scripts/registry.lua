@@ -201,6 +201,16 @@ function registry.getScriptTitle(script)
     return script.title or script.displayName or script.name or ""
 end
 
+function registry.getModFolderError(script, reason)
+    local scripts = languageRegistry.getLanguage().scripts
+    local messages = scripts and scripts.modFolder or {}
+    local message = type(reason) == "string" and getLanguageString(messages["error_" .. reason])
+
+    message = message or getLanguageString(messages.invalid) or "The current map is not inside a valid, unpacked Mod folder."
+
+    return registry.getScriptTitle(script) .. ": " .. message
+end
+
 function registry.getScriptDescription(script)
     if builtinScripts[script] then
         local node = getLanguageScriptNode(script)

@@ -746,6 +746,13 @@ ui.coordinate_window.zoom=缩放
 
 
 # Scripts
+scripts.modFolder.error_noMap=请先打开或保存地图。
+scripts.modFolder.error_notInMods=请将地图保存到已配置的 Celeste 游戏目录下的 Mods 文件夹中。
+scripts.modFolder.error_notInMod=请将地图保存到 Mods 下的 Mod 子文件夹中，例如 Mods/MyMod/Maps/。
+scripts.modFolder.error_modFolderMissing=请检查 Mod 文件夹是否存在，并确认地图位置和配置的 Celeste 游戏路径是否正确。
+scripts.modFolder.error_packedMod=请从解压后的 Mod 文件夹中打开地图。如有需要，请先解压 Mod。
+scripts.modFolder.invalid=当前地图不在有效的已解压 Mod 文件夹中。
+
 scripts.addSpikesAroundObject.hint=右键对应的刺拷贝其配置, 默认用普通刺, 左键为对象周围添加 Spikes
 scripts.addSpikesAroundObject.no_room=拷贝失败: 没有选中房间。
 scripts.addSpikesAroundObject.copy_failed=拷贝失败: 右键位置没有名字包含 spike 且以 Up/Down/Left/Right 结尾的实体。

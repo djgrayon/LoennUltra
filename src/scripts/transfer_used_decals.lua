@@ -452,13 +452,16 @@ script.transfer = transfer
 function script.open()
     local tilesetDefaults = require("tileset_defaults")
     local scriptsPanel = require("ui.windows.scripts_panel")
-    local modFolder, modName = tilesetDefaults.getMapModFolder()
+    local modFolder, modNameOrReason = tilesetDefaults.getMapModFolder()
 
     if not modFolder then
-        notifications.notify("Transfer Used Decals: the current map is not inside a valid, unpacked Mod folder.")
+        local registry = require("scripts.registry")
+        notifications.notify(registry.getModFolderError(script, modNameOrReason))
 
         return
     end
+
+    local modName = modNameOrReason
 
     local panelScript = {
         name = script.name .. "Panel",

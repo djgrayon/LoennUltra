@@ -168,13 +168,16 @@ end
 function script.open()
     local tilesetDefaults = require("tileset_defaults")
     local scriptsPanel = require("ui.windows.scripts_panel")
-    local modFolder, modName = tilesetDefaults.getMapModFolder()
+    local modFolder, modNameOrReason = tilesetDefaults.getMapModFolder()
 
     if not modFolder then
-        notifications.notify("Export to Zip: the current map is not inside a valid, unpacked Mod folder.")
+        local registry = require("scripts.registry")
+        notifications.notify(registry.getModFolderError(script, modNameOrReason))
 
         return
     end
+
+    local modName = modNameOrReason
 
     local everestPath = utils.joinpath(modFolder, "everest.yaml")
     local version = readVersion(everestPath) or "1.0.0"
