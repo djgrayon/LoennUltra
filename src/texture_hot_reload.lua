@@ -32,7 +32,11 @@ local function collectModEntries(entries, modFolder, folder, useCache)
         return filename:sub(-4) == ".png"
     end, useCache ~= false)
 
-    for _, filename in ipairs(filenames or {}) do
+    if not filenames then
+        return false
+    end
+
+    for _, filename in ipairs(filenames) do
         local relative = filename:sub(#prefix + 1)
 
         if relative ~= "" then
@@ -42,6 +46,8 @@ local function collectModEntries(entries, modFolder, folder, useCache)
             })
         end
     end
+
+    return true
 end
 
 local function collectReferencedEntries(entries, map)
@@ -154,51 +160,83 @@ end
 
 local function discoverImageChanges()
     local resources = {}
-    local removed = false
+    local present = {}
+    local scanned = {}
+    local folders = {}
+    local changed = {}
+    local additions = {}
 
+    -- Finish live enumeration before changing tracked state. Keep folder iteration order for
+    -- re-registration and append new paths in their original discovery order.
     for folder, info in pairs(modHandler.loadedMods) do
-        -- Cached PNG lists are snapshots. Compare with the live folder mount to
-        -- detect both added and removed files before refreshing the shared resources.
         if not info.zipFile then
             local entries = {}
-            local present = {}
-            local folderChanged = false
             local path = folder == state.modFolder and GAMEPLAY_ROOT or GAMEPLAY_ROOT .. "/decals"
-            local prefix = string.format(modHandler.specificModContent, folder) .. "/" .. path .. "/"
 
-            collectModEntries(entries, folder, path, false)
+            if collectModEntries(entries, folder, path, false) then
+                local mount = string.format(modHandler.specificModContent, folder)
+                scanned[mount] = {folder = folder, prefix = mount .. "/" .. path .. "/"}
+                table.insert(folders, folder)
 
-            for _, entry in ipairs(entries) do
-                present[entry.path] = true
+                for _, entry in ipairs(entries) do
+                    present[entry.path] = true
 
-                if addEntry(state.entries, state.signatures, entry) then
-                    folderChanged = true
-                    resources[entry.resource] = true
+                    if not state.signatures[entry.path] then
+                        table.insert(additions, entry)
+                        changed[folder] = true
+                    end
                 end
-            end
-
-            for index = #state.entries, 1, -1 do
-                local entry = state.entries[index]
-
-                if entry.path:sub(1, #prefix) == prefix and not present[entry.path] then
-                    state.signatures[entry.path] = nil
-                    table.remove(state.entries, index)
-                    resources[entry.resource] = true
-                    folderChanged = true
-                    removed = true
-                end
-            end
-
-            if folderChanged then
-                modHandler.invalidateFilenamesCache(folder)
             end
         end
     end
 
-    state.total = #state.entries
+    local entries = state.entries
+    local kept = 0
+    local cursor = state.cursor
 
-    if removed then
-        state.cursor = 1
+    for index, entry in ipairs(entries) do
+        local path = entry.path
+        -- Shared aliases and references outside the exact scanned subtree are
+        -- independent. A partial listing can omit a file that still exists.
+        local root = not present[path] and scanned[path:match("^[^/]+")]
+
+        if root and path:sub(1, #root.prefix) == root.prefix and not love.filesystem.getInfo(path, "file") then
+            state.signatures[path] = nil
+            resources[entry.resource] = true
+            changed[root.folder] = true
+
+            -- Removing the target itself leaves its successor at the same slot.
+            if index < state.cursor then
+                cursor = cursor - 1
+            end
+        else
+            kept = kept + 1
+
+            if kept ~= index then
+                entries[kept] = entry
+            end
+        end
+    end
+
+    for index = kept + 1, #entries do
+        entries[index] = nil
+    end
+
+    -- Wrap among old survivors before appending, including the empty-list case.
+    state.cursor = cursor <= kept and cursor or 1
+
+    for _, entry in ipairs(additions) do
+        if addEntry(entries, state.signatures, entry) then
+            resources[entry.resource] = true
+        end
+    end
+
+    state.total = #entries
+
+    for _, folder in ipairs(folders) do
+        if changed[folder] then
+            modHandler.invalidateFilenamesCache(folder)
+        end
     end
 
     local decalsChanged = false
