@@ -51,10 +51,10 @@ ui.notifications.saveSanitizerVanillaMapWarning=Are you sure you want to save ov
 ui.notifications.mapImageSaveFailed=Failed to save map image
 ui.notifications.mapImageSaveFailedReason=Failed to save map image: %s
 
-ui.notifications.cacheCleared=Caches cleared.\nRestart Lönn to rebuild them.
+ui.notifications.cacheCleared=Caches cleared.\nRestart Clöver to rebuild them.
 
-ui.notifications.settingsReset=Settings were reset to their defaults.\nThe previous file was kept as settings.backup.conf.\nRestart Lönn to apply them.
-ui.notifications.languageChanged=Language will be applied after restarting Lönn.
+ui.notifications.settingsReset=Settings were reset to their defaults.\nThe previous file was kept as settings.backup.conf.\nRestart Clöver to apply them.
+ui.notifications.languageChanged=Language will be applied after restarting Clöver.
 
 
 # Styleground Window
@@ -236,7 +236,7 @@ settings.ui.theme.attribute.themeName=Theme
 settings.ui.theme.attribute.uiScale=UI Scale
 settings.ui.lists.attribute.shrinkToFit=Adapt List Width to Content
 
-settings.ui.theme.description.themeName=Visual theme used by Lönn. Additional themes can be added through plugins.
+settings.ui.theme.description.themeName=Visual theme used by Clöver. Additional themes can be added through plugins.
 settings.ui.theme.description.uiScale=Scale of user interface elements.\nRequires restart for some elements.
 settings.ui.lists.description.shrinkToFit=Make the lists on the sides exactly as wide as needed to display the content.\nIf disabled, lists will adapt to always fit the largest content.\nRequires restart.
 
@@ -256,7 +256,7 @@ settings.ui.searching.description.sortByScore=Order search results such that the
 settings.font.attribute.addShadowToFont=Trigger Label Shadow
 settings.font.attribute.triggerFontPath=Font
 settings.font.attribute.textSize=Text Size
-settings.font.description.triggerFontPath=Renogare Soft is bundled. You can also put .ttf/.otf font files in a Fonts folder next to Lönn (subfolders are scanned too); reopen the settings to select them.
+settings.font.description.triggerFontPath=Renogare Soft is bundled. You can also put .ttf/.otf font files in a Fonts folder next to Clöver (subfolders are scanned too); reopen the settings to select them.
 settings.font.description.textSize=Base size multiplier for trigger and entity labels.
 settings.font.attribute.highlightSelectedTriggerText=Highlight Selected Label
 settings.font.attribute.highlightColor=Highlight Color
@@ -275,7 +275,7 @@ settings.editor.attribute.decalToForeground=Move Decals to Foreground
 settings.editor.attribute.openMapPosition=View on map open
 settings.editor.description.openMapPosition=When opening a map, position the view at its start room, or show the whole map (same as double-clicking the middle mouse button).
 settings.ui.theme.attribute.labelFontPath=UI Font
-settings.ui.theme.description.labelFontPath=Font used for interface labels. Auto follows the selected language. You can also put .ttf/.otf font files in a Fonts folder next to Lönn (subfolders are scanned too); reopen the settings to select them.
+settings.ui.theme.description.labelFontPath=Font used for interface labels. Auto follows the selected language. You can also put .ttf/.otf font files in a Fonts folder next to Clöver (subfolders are scanned too); reopen the settings to select them.
 settings.editor.attribute.decalToBackground=Move Decals to Background
 layers.name.sceneryObj=Objects
 

@@ -1920,7 +1920,7 @@ settings.hotkeys.attribute.debugReloadEntities=Reload Entities
 settings.hotkeys.attribute.debugRedrawMap=Refresh Map View
 settings.hotkeys.attribute.debugReloadTools=Reload Tools
 settings.hotkeys.attribute.debugReloadEverything=Reload Everything
-settings.hotkeys.attribute.debugReloadLuaInstance=Restart Lönn
+settings.hotkeys.attribute.debugReloadLuaInstance=Restart Clöver
 
 settings.hotkeys.description.debugMode=Activate LÖVE Debug Mode.
 settings.hotkeys.description.debugReloadEverything=Reload everything from plugins.

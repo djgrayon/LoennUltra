@@ -61,7 +61,7 @@ Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartogra
 
 ### Windows
 
-解压 `Clover-<版本>-windows.zip` 至空目录，运行 `Lönn.exe`。
+解压 `Clover-<版本>-windows.zip` 至空目录，运行 `Clöver.exe`。
 
 ### macOS
 
@@ -77,8 +77,8 @@ chmod +x /路径/到/Clover.app/Contents/MacOS/*.sh
 解压 `Clover-<版本>-linux.zip` 后执行：
 
 ```bash
-chmod +x Lönn.sh
-./Lönn.sh
+chmod +x Clöver.sh
+./Clöver.sh
 ```
 
 压缩包内已包含 `nfd.so` 与 `nfd_zenity.so`。

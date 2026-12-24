@@ -46,9 +46,9 @@ ui.notifications.saveSanitizerDependenciesRemindMeLater=稍后提醒
 ui.notifications.saveSanitizerVanillaMapWarning=确定要覆盖原版地图吗？\n多数情况下不应该这样做。
 ui.notifications.mapImageSaveFailed=保存地图图片失败
 ui.notifications.mapImageSaveFailedReason=保存地图图片失败：%s
-ui.notifications.cacheCleared=缓存已清除。\n请重启 Lönn 以重新生成。
-ui.notifications.settingsReset=设置已恢复默认值。\n原文件保留为 settings.backup.conf。\n请重启 Lönn 以应用。
-ui.notifications.languageChanged=语言更改将在重启 Lönn 后生效。
+ui.notifications.cacheCleared=缓存已清除。\n请重启 Clöver 以重新生成。
+ui.notifications.settingsReset=设置已恢复默认值。\n原文件保留为 settings.backup.conf。\n请重启 Clöver 以应用。
+ui.notifications.languageChanged=语言更改将在重启 Clöver 后生效。
 
 # Styleground Window
 ui.styleground_window.window_title=背景
@@ -210,7 +210,7 @@ ui.settings_window.tab.debug=调试
 # Settings fields
 settings.attribute.celesteGameDirectory=Celeste 游戏目录
 settings.general.attribute.language=语言
-settings.general.description.language=编辑器界面使用的语言。\n需要重启 Lönn 才会生效。
+settings.general.description.language=编辑器界面使用的语言。\n需要重启 Clöver 才会生效。
 settings.general.attribute.persistWindowFullscreen=记住全屏状态
 settings.general.attribute.persistWindowPosition=记住窗口位置
 settings.general.attribute.persistWindowSize=记住窗口大小
@@ -259,7 +259,7 @@ settings.ui.searching.attribute.searchExitAndClearKey=清空并退出搜索
 settings.ui.searching.attribute.searchSelectKey=选择并退出搜索
 settings.ui.hotkeys.attribute.focusMaterialSearch=聚焦搜索框
 
-settings.ui.theme.description.themeName=Lönn 使用的视觉主题。可以通过 Mod 添加额外主题。
+settings.ui.theme.description.themeName=Clöver 使用的视觉主题。可以通过 Mod 添加额外主题。
 settings.ui.theme.description.uiScale=界面元素的缩放比例。\n部分元素需要重启后生效。
 settings.ui.lists.description.shrinkToFit=让侧边列表的宽度刚好适应内容。\n关闭后列表会始终保持能容纳最长内容的宽度。\n需要重启。
 settings.ui.searching.description.searchCaseSensitive=搜索时是否区分大小写。\n- 自动：搜索词包含大写字母时区分大小写。\n- 始终：始终区分大小写。\n- 从不：始终忽略大小写。
