@@ -500,7 +500,7 @@ end
 -- Source top margin depends on whether the final item order still has anything above it. This
 -- has to run after favorites/filtering, otherwise a removed favorite can leave a source row with
 -- a stale margin above it.
-local function normalizeSourceMargins(items)
+local function normalizeSourceMargins(items, currentTool)
     local hasContentAbove = false
     local aboveIsFavorites = false
 
@@ -515,6 +515,10 @@ local function normalizeSourceMargins(items)
             else
                 item.marginTop = materialSourceMarginTop
             end
+
+        elseif currentTool and currentTool.name == "scripts" then
+            -- Scripts have no source header below Favorites to make room for the divider.
+            item.marginTop = aboveIsFavorites and not item.isFavoritesGroup and materialSourceMarginAfterFavorites or 0
         end
 
         if not item.isGap then
@@ -1451,7 +1455,12 @@ local function filterMaterialItems(items, search, options)
     -- of leaving an extra hierarchy level behind.
     compactPathTree(filtered)
     insertHierarchyGaps(filtered)
-    normalizeSourceMargins(filtered)
+    normalizeSourceMargins(filtered, currentTool)
+
+    -- Script rows retain their registry indices even when a search hides earlier rows.
+    if currentTool and currentTool.name == "scripts" then
+        return filtered
+    end
 
     for i, item in ipairs(filtered) do
         item.sortIndex = i
@@ -1474,6 +1483,11 @@ local function updateFavorite(materialList, itemData, tool, layer, material, fav
 
     -- Rebuild the whole list so the favorites root group reflects the change right away
     materialList:updateItems(getMaterialItems(), material)
+
+    -- Moving between sections changes the row index but keeps the same selection key.
+    if tool.name == "scripts" then
+        lists.scrollSelectionVisible(materialList)
+    end
 end
 
 local function materialFavoriteDoubleClickedCallback(self, button)
@@ -3659,6 +3673,8 @@ local function getNamePreviewItems(language, mode)
     return items
 end
 
+local buildPlainMaterialItems
+
 getMaterialItems = function(layer)
     -- A rebuilt list invalidates whatever row was hovered before
     hoverPreview.hide()
@@ -3677,7 +3693,6 @@ getMaterialItems = function(layer)
     local currentTool = toolHandler.currentTool
     local currentLayer = layer or toolHandler.getLayer(currentTool)
     local materials = toolHandler.getMaterials(nil, layer or currentLayer)
-    local materialItems = {}
     local favorites = toolUtils.getPersistenceFavorites(currentTool, currentLayer) or {}
     local favoritesLookup = table.flip(favorites)
     local language = languageRegistry.getLanguage()
@@ -3842,25 +3857,22 @@ getMaterialItems = function(layer)
     -- configuration panel first when they define fields
     if currentTool and currentTool.name == "scripts" then
         local registry = require("scripts.registry")
-        local items = {}
 
-        for index, script in ipairs(registry.getScripts()) do
+        local function createScriptItem(script, index)
             local title = registry.getScriptTitle(script)
+            local key = registry.getScriptKey(script)
 
-            table.insert(items, {
+            return {
                 text = title,
                 textNoMods = title,
-                data = registry.getScriptKey(script),
+                data = key,
+                itemFavorited = not not favoritesLookup[key],
                 tooltip = registry.getScriptDescription(script),
                 sortIndex = index
-            })
+            }
         end
 
-        if toolWindow.materialList then
-            toolWindow.materialList.style.elementSize = false
-        end
-
-        return items
+        return buildPlainMaterialItems(registry.getScripts(), createScriptItem, currentTool, currentLayer)
     end
 
     -- Preview tool: every image of the selected asset folder, grouped by sub folder. Rows are
@@ -4397,25 +4409,32 @@ getMaterialItems = function(layer)
         }
     end
 
-    -- Plain material lists (rooms, scripts, ...) have no path tree to attach favorites to, so
-    -- build the same Favorites header/group the tree lists get. The header and rows use the same
-    -- flags as getPathTreeItems, which also gives them the divider after the last favorite.
-    local favoriteMaterials = {}
-    local regularMaterials = {}
+    return buildPlainMaterialItems(materials, createGenericMaterialItem, currentTool, currentLayer)
+end
 
-    for _, material in ipairs(materials or {}) do
-        local materialData = type(material) == "table" and material.name or material
+-- Plain lists use the same Favorites header and divider as path trees. Keep the
+-- source order within each section, independent of the order favorites were added.
+buildPlainMaterialItems = function(materials, createItem, currentTool, currentLayer)
+    local materialItems = {}
+    local regularItems = {}
 
-        if favoritesLookup[materialData] then
-            table.insert(favoriteMaterials, material)
+    for index, material in ipairs(materials or {}) do
+        local item = createItem(material, index)
+
+        if item.itemFavorited then
+            table.insert(materialItems, item)
+            item.isFavoritesGroup = true
+            item.favoriteOrder = #materialItems
+            item.indent = 0
+            item.ancestors = {}
 
         else
-            table.insert(regularMaterials, material)
+            table.insert(regularItems, item)
         end
     end
 
-    if #favoriteMaterials > 0 then
-        table.insert(materialItems, {
+    if #materialItems > 0 then
+        table.insert(materialItems, 1, {
             text = "Favorites",
             textNoMods = "",
             data = false,
@@ -4431,23 +4450,11 @@ getMaterialItems = function(layer)
             currentLayer = currentLayer,
             favoriteOrder = -1
         })
-
-        for index, material in ipairs(favoriteMaterials) do
-            local item = createGenericMaterialItem(material)
-
-            item.itemFavorited = true
-            item.isFavoritesGroup = true
-            item.favoriteOrder = index
-            item.indent = 0
-            item.ancestors = {}
-
-            table.insert(materialItems, item)
-        end
     end
 
     -- Rooms have no real source mod grouping, but putting the non-favorite rooms under one header
     -- keeps them visually separate from the Favorites group above.
-    if currentTool and currentTool.name == "room" and #regularMaterials > 0 then
+    if currentTool and currentTool.name == "room" and #regularItems > 0 then
         local allRoomsHeader = {
             text = "All Rooms",
             textNoMods = "",
@@ -4466,24 +4473,20 @@ getMaterialItems = function(layer)
 
         table.insert(materialItems, allRoomsHeader)
 
-        for _, material in ipairs(regularMaterials) do
-            local item = createGenericMaterialItem(material)
+        for _, item in ipairs(regularItems) do
             item.ancestors = {allRoomsHeader}
 
             table.insert(materialItems, item)
         end
 
     else
-        for _, material in ipairs(regularMaterials) do
-            table.insert(materialItems, createGenericMaterialItem(material))
+        for _, item in ipairs(regularItems) do
+            table.insert(materialItems, item)
         end
     end
 
-    -- Give the All Rooms source header the same breathing room as Placement/Entities headers.
-    -- This also leaves space for the Favorites divider, which is drawn inside the gap below the
-    -- last favorite row.
-    if currentTool and currentTool.name == "room" then
-        normalizeSourceMargins(materialItems)
+    if currentTool and (currentTool.name == "room" or currentTool.name == "scripts") then
+        normalizeSourceMargins(materialItems, currentTool)
     end
 
     -- The magic list scrolls by a fixed element size. Tile lists have taller rows (thumbnail),
