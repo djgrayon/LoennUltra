@@ -281,6 +281,7 @@ local defaultTabForms = {
             "editor.alwaysRedrawUnselectedRooms",
             "editor.lazyLoadExternalAtlases",
             "editor.prepareRoomRenderInBackground",
+            "editor.reloadChangedTexturesOnFocus",
             -- TODO - Implement these options as a dropdown
             -- "graphics.focusedDrawRate",
             -- "graphics.focusedMainLoopSleep",

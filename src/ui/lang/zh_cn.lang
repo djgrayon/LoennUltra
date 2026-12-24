@@ -228,6 +228,7 @@ settings.editor.attribute.displayFPS=显示 FPS
 settings.editor.attribute.alwaysRedrawUnselectedRooms=始终重绘未选中的房间
 settings.editor.attribute.lazyLoadExternalAtlases=延迟加载外部素材
 settings.editor.attribute.prepareRoomRenderInBackground=后台预渲染房间
+settings.editor.attribute.reloadChangedTexturesOnFocus=切回窗口时热重载贴图
 settings.editor.attribute.warnOnMissingEntityHandler=实体处理器缺失时警告
 settings.editor.attribute.warnOnMissingTexture=素材缺失时警告
 
@@ -489,6 +490,7 @@ settings.editor.description.displayFPS=显示程序的 FPS。
 settings.editor.description.alwaysRedrawUnselectedRooms=选中房间发生变化时强制重绘未选中的房间。\n可减少内存占用，但会降低性能。
 settings.editor.description.lazyLoadExternalAtlases=仅在需要时加载外部纹理图集。\n会略微降低性能，但可减少内存占用并大幅缩短加载时间。
 settings.editor.description.prepareRoomRenderInBackground=地图加载后在后台预渲染视野外的房间。\n可让地图加载体验更流畅。
+settings.editor.description.reloadChangedTexturesOnFocus=开启之后，窗口重新获得焦点时，自动检查并热重载已修改的贴图，包括砖块和贴花。\n若开启之后窗口焦点切换时卡顿严重，可考虑关闭此选项。
 settings.graphics.description.vsync=启用垂直同步以防止画面撕裂。\n需要重启。
 settings.debug.attribute.loggingFlushImmediatelyLevel=日志即时写入等级
 settings.debug.attribute.loggingLevel=日志等级
