@@ -51,7 +51,7 @@ return {
     -- Rendering
     prepareRoomRenderInBackground = true,
     alwaysRedrawUnselectedRooms = false,
-    reloadChangedTexturesOnFocus = true,
+    reloadChangedTexturesOnFocus = false,
 
     -- Triggers
     triggersTrimModName = true,
