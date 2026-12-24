@@ -41,6 +41,7 @@ ui.notifications.updaterRemindMeLater=稍后提醒
 ui.notifications.updaterDontRemindMeAgain=不再提醒
 
 ui.notifications.saveSanitizerDependenciesMissing=检测到缺少依赖。\n要打开依赖窗口吗？
+ui.notifications.saveSanitizerDependenciesUnused=检测到可能未使用的依赖（红色标注）。要打开依赖窗口检查吗？
 ui.notifications.saveSanitizerDependenciesRemindMeLater=稍后提醒
 ui.notifications.saveSanitizerVanillaMapWarning=确定要覆盖原版地图吗？\n多数情况下不应该这样做。
 ui.notifications.mapImageSaveFailed=保存地图图片失败

@@ -50,6 +50,38 @@ function notificationHandlers:saveSanitizerDependenciesMissing(missingMods, used
     )
 end
 
+function notificationHandlers:saveSanitizerDependenciesUnused(unusedMods, usedMods)
+    local language = languageRegistry.getLanguage()
+
+    notifications.notify(
+        function(popup)
+            return uiElements.column({
+                uiElements.label(tostring(language.ui.notifications.saveSanitizerDependenciesUnused)),
+                uiElements.row({
+                    uiElements.button(tostring(language.ui.button.yes), function()
+                        dependencyEditor.editDependencies()
+                        popup:close()
+                    end),
+                    uiElements.button(tostring(language.ui.button.no), function()
+                        popup:close()
+                    end),
+                    uiElements.button(tostring(language.ui.notifications.saveSanitizerDependenciesRemindMeLater), function()
+                        local dependencySaveSanitizer = require("save_sanitizers/check_dependencies")
+
+                        if loadedState.filename then
+                            dependencySaveSanitizer.disableEventFor(loadedState.filename)
+                        end
+
+                        popup:close()
+                    end),
+                })
+            })
+        end,
+        -1,
+        {clearSameTag = true, tag = "saveSanitizerDependenciesUnused"}
+    )
+end
+
 function notificationHandlers:saveSanitizerVanillaMapWarning(filename)
     local retry = loadedState.vanillaSaveRetry(filename)
     local language = languageRegistry.getLanguage()

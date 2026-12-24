@@ -159,6 +159,10 @@ local function getModSection(modName, localizedModName, reasons, groupName, inte
     local localizedEverestName = localizeModName(mods.everestModName)
     local isEverest = modName == mods.everestModName or modName == localizedEverestName
 
+    if groupName == "depended_on" and reasons == false and not isEverest then
+        modContent.style.color = { 0.95, 0.2, 0.2, 1 }
+    end
+
     local actionButton = uiElements.button(buttonText, buttonCallback)
     local column = uiElements.column({
         modContent,

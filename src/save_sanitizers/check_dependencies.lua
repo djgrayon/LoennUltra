@@ -71,6 +71,27 @@ function sanitizer.beforeSave(filename, state)
             if #missingMods > 0 then
                 sceneHandler.sendEvent("saveSanitizerDependenciesMissing", missingMods, usedMods, dependedOnMods)
             end
+
+            local currentModNames = mods.getModNamesFromMetadata(currentModMetadata) or {}
+            local currentModNamesLookup = table.flip(currentModNames)
+            local unusedMods = {}
+            local unusedModsLookup = {}
+            local everestModNames = { [mods.everestModName] = true }
+
+            if mods.everestCoreName then
+                everestModNames[mods.everestCoreName] = true
+            end
+
+            for _, modName in ipairs(dependedOnModNames) do
+                if not everestModNames[modName] and not currentModNamesLookup[modName] and not usedMods[modName] and not unusedModsLookup[modName] then
+                    unusedModsLookup[modName] = true
+                    table.insert(unusedMods, modName)
+                end
+            end
+
+            if #unusedMods > 0 then
+                sceneHandler.sendEvent("saveSanitizerDependenciesUnused", unusedMods, usedMods)
+            end
         end
     end
 end
