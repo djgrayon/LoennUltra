@@ -550,6 +550,13 @@ ui.coordinate_window.roomSnap=Room Snap
 ui.coordinate_window.zoom=Zoom
 
 # Scripts
+scripts.modFolder.error_noMap=Open or save a map first.
+scripts.modFolder.error_notInMods=Save the map in the Mods directory of your configured Celeste installation.
+scripts.modFolder.error_notInMod=Save the map in a Mod subfolder, such as Mods/MyMod/Maps/.
+scripts.modFolder.error_modFolderMissing=Check that the Mod folder exists and that the map location and configured Celeste path are correct.
+scripts.modFolder.error_packedMod=Open the map from an unpacked Mod folder. Extract the Mod first if needed.
+scripts.modFolder.invalid=The current map is not inside a valid, unpacked Mod folder.
+
 scripts.addSpikesAroundObject.hint=Right-click a spike to copy its configuration. Defaults to normal spikes. Left-click around an object to add spikes.
 scripts.addSpikesAroundObject.no_room=Copy failed: no room is selected.
 scripts.addSpikesAroundObject.copy_failed=Copy failed: the right-clicked entity must contain "spike" in its name and end with Up, Down, Left, or Right.
