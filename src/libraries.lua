@@ -46,11 +46,14 @@ function libraries.loadInternalLibraries(registerAt)
 end
 
 function libraries.loadExternalLibraries(registerAt)
-    local filenames = modHandler.findPlugins("libraries")
+    local filenames = {}
     local registered = {}
 
-    for _, filename in ipairs(filenames) do
-        registered[filename] = true
+    for _, filename in ipairs(modHandler.findPlugins("libraries")) do
+        if not filename:match("/libraries/flag_finder%.lua$") then
+            table.insert(filenames, filename)
+            registered[filename] = true
+        end
     end
 
     -- Custom wipe dropdown registrations live in the legacy "Loenn/libraries" folder and are

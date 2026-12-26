@@ -241,6 +241,7 @@ end
 local hotkeyHints = {
     undo = {"hotkeys", "undo"},
     redo = {"hotkeys", "redo"},
+    search = {"hotkeys", "search"},
     new = {"hotkeys", "new"},
     open = {"hotkeys", "open"},
     save = {"hotkeys", "save"},
@@ -396,6 +397,9 @@ menubar.menubar = {
     {"edit", {
         {"undo", history.undo},
         {"redo", history.redo},
+        {"search", function()
+            require("ui.windows.searcher").open()
+        end},
         {},
         {"items_cut", withSelectionTool(function(selectionTool)
             selectionTool.cutSelection()

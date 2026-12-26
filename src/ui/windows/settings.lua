@@ -152,6 +152,7 @@ local defaultTabForms = {
                     "hotkeys.saveAs",
                     "hotkeys.undo",
                     "hotkeys.redo",
+                    "hotkeys.search",
                     "hotkeys.toggleFullscreen",
                     "ui.hotkeys.bypassDangerousActionWarningModifier",
                 }
@@ -356,6 +357,9 @@ local defaultFieldInformation = {
         fieldType = "keyboard_hotkey"
     },
     ["hotkeys.cameraZoomOut"] = {
+        fieldType = "keyboard_hotkey"
+    },
+    ["hotkeys.search"] = {
         fieldType = "keyboard_hotkey"
     },
     ["hotkeys.toggleCoordinatePanel"] = {

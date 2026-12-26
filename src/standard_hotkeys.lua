@@ -28,6 +28,9 @@ function hotkeys.addStandardHotkeys(hotkeyHandler)
     hotkeyHandler.addHotkey("global", configs.hotkeys.open, loadedState.openMap)
     hotkeyHandler.addHotkey("global", configs.hotkeys.save, (-> loadedState.saveCurrentMap()))
     hotkeyHandler.addHotkey("global", configs.hotkeys.saveAs, (-> loadedState.saveAsCurrentMap()))
+    hotkeyHandler.addHotkey("global", configs.hotkeys.search, function()
+        require("ui.windows.searcher").open()
+    end)
 
     -- Room Movement
     hotkeyHandler.addHotkey("global", configs.hotkeys.roomMoveLeft, roomHotkeyUtils.moveCurrentRoomOneTileLeft)

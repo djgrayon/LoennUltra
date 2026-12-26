@@ -7,6 +7,7 @@ local defaultHotkeys = {
     open = "ctrl + o",
     save = "ctrl + s",
     saveAs = "ctrl + shift + s",
+    search = "alt + f",
 
     -- Camera
     cameraZoomIn = "ctrl + plus",

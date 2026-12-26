@@ -436,6 +436,7 @@ ui.menubar.exit=Exit
 ui.menubar.edit=Edit
 ui.menubar.undo=Undo
 ui.menubar.redo=Redo
+ui.menubar.search=Search...
 ui.menubar.settings=Settings
 
 ui.menubar.view=View
@@ -537,6 +538,43 @@ ui.menubar.debug_reload_tools=Reload Tools
 ui.menubar.debug_reload_everything=Reload Everything
 ui.menubar.debug_reload_lua_instance=Restart Lua Instance
 ui.menubar.debug_mode=Toggle Debug Mode
+
+# Searcher
+ui.searcher.title=Search
+ui.searcher.query=Query
+ui.searcher.kind=Type
+ui.searcher.scope=Range
+ui.searcher.kind_any=Any
+ui.searcher.kind_entity=Entity
+ui.searcher.kind_trigger=Trigger
+ui.searcher.kind_id=ID
+ui.searcher.kind_flag=Flag
+ui.searcher.kind_room=Room
+ui.searcher.kind_decal=Decal
+ui.searcher.kind_dialog=Dialog
+ui.searcher.kind_lua=Lua Cutscene
+ui.searcher.kind_sound=Sound
+ui.searcher.kind_sprite=Sprite
+ui.searcher.scope_all=All Rooms
+ui.searcher.scope_current=Current Room
+ui.searcher.status_initial=Results: (run Find All or Find Next)
+ui.searcher.status_zero=0 results
+ui.searcher.status_results=%d results, click to jump
+ui.searcher.find_next=Find Next
+ui.searcher.find_all=Find All
+ui.searcher.results_header=# | type | name | flags | room | pos | id
+ui.searcher.no_results=(no results)
+ui.searcher.show_next=Show next %d
+ui.searcher.result_type_entity=entity
+ui.searcher.result_type_trigger=trigger
+ui.searcher.result_type_decal_fg=decalFg
+ui.searcher.result_type_decal_bg=decalBg
+ui.searcher.notify_open_map=Please open a map first
+ui.searcher.notify_jumped=Jumped %d/%d: %s
+ui.searcher.notify_showing=Showing %d / %d
+ui.searcher.notify_no_results=No results for '%s' (type=%s, range=%s)
+ui.searcher.notify_found=Found %d
+ui.searcher.notify_index=%d / %d
 
 # Coordinate window
 ui.coordinate_window.title=Debug Info
