@@ -1346,8 +1346,12 @@ local function getRoomCanvas(room, state, resolutionScale)
         cache.canvas = newBatchTask(room, "canvas",
             function(task)
                 -- The explicit map scale already determines physical texture pixels.
-                local canvas = love.graphics.newCanvas((room.width or 0) * resolutionScale,
+                local allocated, canvas = pcall(love.graphics.newCanvas, (room.width or 0) * resolutionScale,
                     (room.height or 0) * resolutionScale, {dpiscale = 1})
+                if not allocated then
+                    task.data.allocationFailed = true
+                    error(canvas, 0)
+                end
 
                 -- Report drawing errors after restoring the previous target.
                 local ok, message
@@ -1639,7 +1643,12 @@ function celesteRender.drawRoom(room, state, selected, visible)
     local redrawRoom = selected or ALWAYS_REDRAW_UNSELECTED_ROOMS
     local viewport = state.viewport
     local resolutionScale = not redrawRoom and roomCanvasScale(room)
-    local canvas = resolutionScale and getRoomCanvas(room, state, resolutionScale)
+    local canvas, canvasTask
+    if resolutionScale then
+        canvas, canvasTask = getRoomCanvas(room, state, resolutionScale)
+    end
+    local allocationFailed = canvasTask and canvasTask.done and not canvasTask.success
+        and canvasTask.data.allocationFailed
 
     if visible or selected then
         local roomX = room.x or 0
@@ -1668,7 +1677,7 @@ function celesteRender.drawRoom(room, state, selected, visible)
                 if canvas then
                     love.graphics.draw(canvas, 0, 0, 0, 1 / resolutionScale, 1 / resolutionScale)
 
-                elseif not resolutionScale then
+                elseif not resolutionScale or allocationFailed then
                     -- Match the clipping normally provided by the room canvas.
                     local x, y = love.graphics.transformPoint(0, 0)
                     love.graphics.push("all")
