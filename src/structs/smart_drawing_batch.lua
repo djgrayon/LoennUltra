@@ -107,29 +107,31 @@ function orderedDrawingBatchMt.__index:addFromDrawable(drawable)
     return spriteBatch, spriteIndex
 end
 
-local function drawReplacement(batch, slot, replacement)
-    local count = batch:getCount()
-    local ok, err = pcall(function()
-        if slot > 1 then
-            batch:setDrawRange(1, slot - 1)
+local function drawRanges(batch, replacements)
+    local first, count = 1, batch:getCount()
+    for _, replacement in ipairs(replacements) do
+        if first < replacement.index then
+            batch:setDrawRange(first, replacement.index - first)
             love.graphics.draw(batch)
         end
-        replacement:draw()
-        if slot < count then
-            batch:setDrawRange(slot + 1, count - slot)
-            love.graphics.draw(batch)
-        end
-    end)
-    batch:setDrawRange()
-    if not ok then
-        error(err, 0)
+        replacement.drawable:draw()
+        first = replacement.index + 1
+    end
+    if first <= count then
+        batch:setDrawRange(first, count - first + 1)
+        love.graphics.draw(batch)
     end
 end
 
-function orderedDrawingBatchMt.__index:draw(slot, replacement)
+function orderedDrawingBatchMt.__index:draw(ranges)
     for _, drawable in ipairs(self._drawables) do
-        if slot and drawable == slot.batch then
-            drawReplacement(drawable, slot.index, replacement)
+        local replacements = ranges and ranges[drawable]
+        if replacements then
+            local ok, err = pcall(drawRanges, drawable, replacements)
+            drawable:setDrawRange()
+            if not ok then
+                error(err, 0)
+            end
 
         elseif drawable.draw then
             drawable:draw()

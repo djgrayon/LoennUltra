@@ -99,6 +99,79 @@ function transform.frame(drawable, pose)
     }
 end
 
+-- Use a world-aligned frame for a new group. Bounds come from the rendered
+-- quads, including trim offsets. Scale limits apply to the shared factors.
+function transform.groupFrame(members)
+    local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+    local frame = {cx = 0, cy = 0, c = 1, s = 0, minX = 0, minY = 0, maxX = math.huge, maxY = math.huge}
+    for _, member in ipairs(members) do
+        local pose, f = member.before, member.frame
+        local sx, sy = math.abs(pose.scaleX or 1), math.abs(pose.scaleY or 1)
+        local x, y = point(f, pose, 0, 0)
+        local w = math.abs(f.c) * sx * f.hw + math.abs(f.s) * sy * f.hh
+        local h = math.abs(f.s) * sx * f.hw + math.abs(f.c) * sy * f.hh
+        left, top = math.min(left, x - w), math.min(top, y - h)
+        right, bottom = math.max(right, x + w), math.max(bottom, y + h)
+
+        local angle = pose.rotation or 0
+        if angle % 90 ~= 0 then
+            frame.uniform = true
+        elseif angle % 180 == 90 then
+            sx, sy = sy, sx
+        end
+        -- A collapsed local axis stays collapsed under a group transform.
+        if sx > 0 then
+            frame.minX, frame.maxX = math.max(frame.minX, 0.01 / sx), math.min(frame.maxX, 16 / sx)
+        end
+        if sy > 0 then
+            frame.minY, frame.maxY = math.max(frame.minY, 0.01 / sy), math.min(frame.maxY, 16 / sy)
+        end
+    end
+    frame.hw, frame.hh = (right - left) / 2, (bottom - top) / 2
+    if not finite(frame.hw) or not finite(frame.hh) or frame.hw < 1e-8 or frame.hh < 1e-8 then
+        return
+    end
+    return frame, {x = left + frame.hw, y = top + frame.hh, scaleX = 1, scaleY = 1, rotation = 0}
+end
+
+-- Transform pivots and local axes from the press-time poses, never the last preview.
+function transform.updateGroup(members, drag, pose)
+    local start = drag.before
+    local c, s = math.cos(math.rad(pose.rotation)), math.sin(math.rad(pose.rotation))
+    for _, member in ipairs(members) do
+        local before, after = member.before, member.after
+        transform.apply(after, before)
+        if pose ~= start then
+            if drag.rotation then
+                local x, y = rotate(before.x - start.x, before.y - start.y, c, s)
+                after.x, after.y = start.x + x, start.y + y
+                after.rotation = ((before.rotation or 0) + pose.rotation) % 360
+            else
+                local sx, sy = pose.scaleX, pose.scaleY
+                local angle = before.rotation or 0
+                if sx ~= 1 then
+                    after.x = drag.ax + (before.x - drag.ax) * sx
+                end
+                if sy ~= 1 then
+                    after.y = drag.ay + (before.y - drag.ay) * sy
+                end
+                if angle % 180 == 90 then
+                    sx, sy = sy, sx
+                elseif angle % 90 ~= 0 and sx * sy < 0 then
+                    -- A single world reflection reverses the local rotation.
+                    after.rotation = (-angle) % 360
+                end
+                if sx ~= 1 then
+                    after.scaleX = (before.scaleX or 1) * sx
+                end
+                if sy ~= 1 then
+                    after.scaleY = (before.scaleY or 1) * sy
+                end
+            end
+        end
+    end
+end
+
 local handleDirections = {
     {-1, -1}, {0, -1}, {1, -1}, {1, 0},
     {1, 1}, {0, 1}, {-1, 1}, {-1, 0}
@@ -112,8 +185,9 @@ local function sign(value)
     return value < 0 and -1 or 1
 end
 
-function transform.layout(frame, pose, room, viewport)
-    local handles, outline = {}, {}
+function transform.layout(frame, pose, room, viewport, reuse)
+    local layout = reuse or {handles = {}, outline = {}}
+    local handles, outline = layout.handles, layout.outline
     local width = frame.hw * math.abs(pose.scaleX or 1) * viewport.scale
     local height = frame.hh * math.abs(pose.scaleY or 1) * viewport.scale
     local compact = width < hitRadius * 2 or height < hitRadius * 2
@@ -124,8 +198,7 @@ function transform.layout(frame, pose, room, viewport)
         local ix, iy = unpack(direction)
         local x, y = screenPoint(frame, pose, room, viewport, ix, iy)
         if ix ~= 0 and iy ~= 0 then
-            outline[#outline + 1] = x
-            outline[#outline + 1] = y
+            outline[index], outline[index + 1] = x, y
         end
 
         local dx, dy = rotate(ix * sx, iy * sy, frame.c, frame.s)
@@ -134,15 +207,21 @@ function transform.layout(frame, pose, room, viewport)
             local px, py = rotate(ix * sx * math.max(width, 13), iy * sy * math.max(height, 13), frame.c, frame.s)
             displayX, displayY = centerX + px, centerY + py
         end
-        handles[index] = {ix = ix, iy = iy, x = displayX, y = displayY, edgeX = x, edgeY = y, dx = dx, dy = dy}
+        local handle = handles[index] or {ix = ix, iy = iy}
+        handle.x, handle.y, handle.edgeX, handle.edgeY = displayX, displayY, x, y
+        handle.dx, handle.dy = dx, dy
+        handles[index] = handle
     end
 
     -- Pick the same visual side for mirrored decals. The knob rotates with the outline.
     local top = handles[sy > 0 and 2 or 6]
     local rx, ry = rotate(0, -rotationOffset, frame.c, frame.s)
-    handles[9] = {x = top.x + rx, y = top.y + ry, edgeX = top.edgeX, edgeY = top.edgeY, rotation = true}
-
-    return {handles = handles, outline = outline, hasArea = width > 0 and height > 0}
+    local knob = handles[9] or {rotation = true}
+    knob.x, knob.y = top.x + rx, top.y + ry
+    knob.edgeX, knob.edgeY = top.edgeX, top.edgeY
+    handles[9] = knob
+    layout.hasArea = width > 0 and height > 0
+    return layout
 end
 
 function transform.hit(layout, x, y)
@@ -157,7 +236,7 @@ function transform.hit(layout, x, y)
         end
     end
     if nearest then
-        return nearest
+        return nearest, distance, true
     end
 
     -- Existing users can still grab anywhere on an edge, including between handles.
@@ -175,7 +254,7 @@ function transform.hit(layout, x, y)
             end
         end
     end
-    return nearest
+    return nearest, distance, false
 end
 
 local function pointerAngle(pose, room, viewport, x, y)
@@ -198,6 +277,72 @@ function transform.begin(frame, pose, handle, room, viewport, x, y)
     return drag
 end
 
+-- All Layers uses texture-local handle indices, even for mirrored members.
+-- Intersect scale limits before snapping the driver, never round the followers.
+function transform.beginIndependent(drag, members)
+    if drag.rotation then
+        return
+    end
+    local minX, minY, maxX, maxY = 0, 0, math.huge, math.huge
+    for _, member in ipairs(members) do
+        local before = member.before
+        local sx, sy = math.abs(before.scaleX or 1), math.abs(before.scaleY or 1)
+        if drag.ix ~= 0 and (sx < 0.01 or sx > 16) or drag.iy ~= 0 and (sy < 0.01 or sy > 16) then
+            drag.blocked = true
+            return
+        end
+        if drag.ix ~= 0 then
+            minX, maxX = math.max(minX, 0.01 / sx), math.min(maxX, 16 / sx)
+        end
+        if drag.iy ~= 0 then
+            minY, maxY = math.max(minY, 0.01 / sy), math.min(maxY, 16 / sy)
+        end
+    end
+    local dx, dy = math.abs(drag.before.scaleX or 1), math.abs(drag.before.scaleY or 1)
+    if drag.ix ~= 0 then
+        drag.minX, drag.maxX = minX * dx, maxX * dx
+    end
+    if drag.iy ~= 0 then
+        drag.minY, drag.maxY = minY * dy, maxY * dy
+    end
+    drag.minimum, drag.maximum = math.max(minX, minY), math.min(maxX, maxY)
+end
+
+function transform.updateIndependent(members, drag, pose)
+    local start = drag.before
+    local angle = (pose.rotation or 0) - (start.rotation or 0)
+    local fx, fy = 1, 1
+    if not drag.rotation and pose ~= start then
+        if drag.ix ~= 0 then
+            fx = (pose.scaleX or 1) / (start.scaleX or 1)
+        end
+        if drag.iy ~= 0 then
+            fy = (pose.scaleY or 1) / (start.scaleY or 1)
+        end
+    end
+    for _, member in ipairs(members) do
+        local before, after, frame = member.before, member.after, member.frame
+        transform.apply(after, before)
+        if before == start then
+            transform.apply(after, pose)
+        elseif drag.rotation and angle ~= 0 then
+            after.rotation = ((before.rotation or 0) + angle) % 360
+        elseif fx ~= 1 or fy ~= 1 then
+            local sx, sy = before.scaleX or 1, before.scaleY or 1
+            if fx ~= 1 then
+                after.scaleX = sx * fx
+            end
+            if fy ~= 1 then
+                after.scaleY = sy * fy
+            end
+            -- Subtract the change in each opposite handle's local offset.
+            local dx, dy = rotate((frame.cx - drag.ix * frame.hw) * (sx - (after.scaleX or 1)),
+                (frame.cy - drag.iy * frame.hh) * (sy - (after.scaleY or 1)), frame.c, frame.s)
+            after.x, after.y = before.x + dx, before.y + dy
+        end
+    end
+end
+
 local function snap(value, step)
     return math.floor(value / step + 0.5) * step
 end
@@ -206,7 +351,7 @@ local function resizeSign(scale, direction, distance, deadBand)
     return math.abs(distance) > deadBand and sign(distance * direction) or sign(scale)
 end
 
-local function resizeAxis(initial, direction, size, delta, step, deadBand)
+local function resizeAxis(initial, direction, size, delta, step, deadBand, minimum, maximum)
     if direction == 0 then
         return initial
     end
@@ -221,7 +366,7 @@ local function resizeAxis(initial, direction, size, delta, step, deadBand)
     end
 
     local candidate = (extent + snapped) / (size * direction)
-    return side * math.max(0.01, math.min(16, side * candidate))
+    return side * math.max(minimum or 0.01, math.min(maximum or 16, side * candidate))
 end
 
 local function proportionalResize(drag, dx, dy, step, deadBand)
@@ -243,6 +388,12 @@ local function proportionalResize(drag, dx, dy, step, deadBand)
     local sideY = resizeSign(sy, drag.iy, y, deadBand)
     local minimum = 0.01 / math.min(math.abs(sx), math.abs(sy))
     local maximum = 16 / math.max(math.abs(sx), math.abs(sy))
+    if drag.minimum then
+        minimum, maximum = drag.minimum, drag.maximum
+    elseif drag.frame.minX then
+        minimum = math.max(drag.frame.minX, drag.frame.minY)
+        maximum = math.min(drag.frame.maxX, drag.frame.maxY)
+    end
     if minimum > maximum or not finite(change)
         or (change == 0 and sideX == sign(sx) and sideY == sign(sy)) then
         return before.scaleX, before.scaleY
@@ -265,7 +416,6 @@ function transform.update(drag, room, viewport, x, y, precise, proportional)
         local start = before.rotation or 0
         if precise then
             drag.cardinal = nil
-            delta = snap(delta, 15)
         elseif math.abs(delta) > 1e-8 or drag.cardinal then
             -- Keep the unwrapped pointer integral untouched by either snap mode.
             local angle = start + delta
@@ -290,11 +440,24 @@ function transform.update(drag, room, viewport, x, y, precise, proportional)
     local step = precise and 1 or 8
     local deadBand = 1 / viewport.scale
     local sx, sy
-    if proportional and drag.ix ~= 0 and drag.iy ~= 0 then
+    if drag.blocked or frame.minX and (frame.minX > 1 or frame.minY > 1 or frame.maxX < 1 or frame.maxY < 1) then
+        return before
+    end
+    if (proportional or frame.uniform) and drag.ix ~= 0 and drag.iy ~= 0 then
         sx, sy = proportionalResize(drag, dx, dy, step, deadBand)
+    elseif frame.uniform then
+        -- Stretching just one world axis would shear oblique artwork. Scale
+        -- about the opposite midpoint, reflecting only the crossed axis.
+        local horizontal = drag.ix ~= 0
+        local factor = resizeAxis(1, horizontal and drag.ix or drag.iy,
+            horizontal and frame.hw * 2 or frame.hh * 2, horizontal and dx or dy, step, deadBand,
+            math.max(frame.minX, frame.minY), math.min(frame.maxX, frame.maxY))
+        sx, sy = horizontal and factor or math.abs(factor), horizontal and math.abs(factor) or factor
     else
-        sx = resizeAxis(before.scaleX, drag.ix, frame.hw * 2, dx, step, deadBand)
-        sy = resizeAxis(before.scaleY, drag.iy, frame.hh * 2, dy, step, deadBand)
+        sx = resizeAxis(before.scaleX, drag.ix, frame.hw * 2, dx, step, deadBand,
+            drag.minX or frame.minX, drag.maxX or frame.maxX)
+        sy = resizeAxis(before.scaleY, drag.iy, frame.hh * 2, dy, step, deadBand,
+            drag.minY or frame.minY, drag.maxY or frame.maxY)
     end
     if sx == before.scaleX and sy == before.scaleY then
         return before
@@ -336,11 +499,32 @@ local function drawTrimmedLine(x1, y1, x2, y2, trimStart, trimEnd)
     )
 end
 
+-- Highlight the actual members, leaving empty space inside the group clear.
+function transform.drawGroupFill(members, room, viewport, fill)
+    if fill[4] <= 0 then
+        return
+    end
+    love.graphics.setColor(fill)
+    for _, member in ipairs(members) do
+        local pose, frame = member.after or member.before, member.frame
+        local sx, sy = pose.scaleX or 1, pose.scaleY or 1
+        if sx ~= 0 and sy ~= 0 then
+            local x, y = project(room, viewport, pose.x, pose.y)
+            love.graphics.push()
+            love.graphics.translate(x, y)
+            love.graphics.rotate(member.drawable.rotation)
+            love.graphics.scale(sx * viewport.scale, sy * viewport.scale)
+            love.graphics.rectangle("fill", frame.cx - frame.hw, frame.cy - frame.hh, 2 * frame.hw, 2 * frame.hh)
+            love.graphics.pop()
+        end
+    end
+end
+
 function transform.draw(layout, border, fill, hover)
     local outline = layout.outline
     love.graphics.setLineWidth(1)
 
-    if layout.hasArea and fill[4] > 0 then
+    if layout.hasArea and fill and fill[4] > 0 then
         love.graphics.setColor(fill)
         love.graphics.polygon("fill", outline)
     end

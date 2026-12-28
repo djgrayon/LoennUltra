@@ -290,12 +290,41 @@ local function releaseTarget(target)
     end
 end
 
-local function drawBatches(batches, preview)
+-- Resolve and sort replacement slots once per gesture and batch generation.
+-- A save/export can rebuild the room while the pointer is still captured.
+local function previewRanges(batches, preview)
+    if preview.batches == batches then
+        return preview.ranges
+    end
+    local ranges = {}
+    local members = preview.members or {preview}
     for _, batch in ipairs(batches) do
         for _, drawable in ipairs(batch) do
-            local slot = preview and drawable.decalSlots and drawable.decalSlots[preview.item]
-            if slot then
-                drawable:draw(slot, preview.drawable)
+            if drawable.decalSlots then
+                for _, member in ipairs(members) do
+                    local slot = drawable.decalSlots[member.item]
+                    if slot then
+                        local list = ranges[slot.batch] or {}
+                        ranges[slot.batch] = list
+                        list[#list + 1] = {index = slot.index, drawable = member.drawable}
+                    end
+                end
+            end
+        end
+    end
+    for _, list in pairs(ranges) do
+        table.sort(list, function(a, b) return a.index < b.index end)
+    end
+    preview.batches, preview.ranges = batches, ranges
+    return ranges
+end
+
+local function drawBatches(batches, preview)
+    local ranges = preview and previewRanges(batches, preview)
+    for _, batch in ipairs(batches) do
+        for _, drawable in ipairs(batch) do
+            if ranges and drawable.decalSlots then
+                drawable:draw(ranges)
             else
                 drawable:draw()
             end

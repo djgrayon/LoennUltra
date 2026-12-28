@@ -23,6 +23,7 @@ local hotkeyHandler = require("hotkey_handler")
 local subLayers = require("sub_layers")
 local tools = require("tools")
 local decals = require("decals")
+local atlases = require("atlases")
 local decalTransform = require("decal_transform")
 local celesteRender = require("celeste_render")
 local snapshot = require("structs.snapshot")
@@ -85,8 +86,8 @@ local movementLastOffsetX = nil
 local movementLastOffsetY = nil
 
 local previousCursor = nil
-local decalGesture, decalHover, decalSlot
-local recordDecalResizeKey
+local decalGesture, decalHover, legacyDecalResize
+local runSelectionCommand, legacyDecalMove
 
 local function cancelDecalGesture()
     if decalGesture then
@@ -135,6 +136,7 @@ end
 
 function tool.setSelectionTargets(targets)
     cancelDecalGesture()
+    resizeDirectionPreview = nil
     state.selectionToolTargets = targets
     selectionTargets = targets
 end
@@ -401,7 +403,7 @@ local function drawItemSelections(room, completeColor, previewColor)
     end)
 end
 
-local function drawSelectionRectanglesCommon(room, targets, borderColor, fillColor, alreadyDrawn, skipTarget, marquee)
+local function drawSelectionRectanglesCommon(room, targets, borderColor, fillColor, alreadyDrawn, marquee)
     alreadyDrawn = alreadyDrawn or {}
 
     if targets then
@@ -419,7 +421,7 @@ local function drawSelectionRectanglesCommon(room, targets, borderColor, fillCol
                     -- A tile preview describes the entire grid footprint, including empty
                     -- cells. Tinting it would mask the neutral box in All Layers mode.
                     if not (marquee and tiles.tileLayers[target.layer])
-                        and not alreadyDrawn[target.item] and targetIsVisible(target) and target ~= skipTarget then
+                        and not alreadyDrawn[target.item] and targetIsVisible(target) then
                         love.graphics.rectangle("fill", x, y, width, height)
                     end
                 end
@@ -437,7 +439,7 @@ local function drawSelectionRectanglesCommon(room, targets, borderColor, fillCol
 
                     alreadyDrawn[item] = alreadyDrawn[item] or {}
 
-                    if not alreadyDrawn[item][node] and targetIsVisible(target) and target ~= skipTarget then
+                    if not alreadyDrawn[item][node] and targetIsVisible(target) then
                         local tileFootprint = marquee and tiles.tileLayers[target.layer]
                         if tileFootprint then
                             love.graphics.setColor(appearance.marqueeBorder)
@@ -455,12 +457,15 @@ local function drawSelectionRectanglesCommon(room, targets, borderColor, fillCol
     end
 end
 
-local function drawSelectionRectangles(room, completeBorder, completeFill, previewBorder, previewFill, skipTarget)
+local function drawSelectionRectangles(room, completeBorder, completeFill, previewBorder, previewFill, gizmo)
     local drawnSelections = {}
 
     local marquee = selectionRectangle and not selectionRectangle.fromClick
-    drawSelectionRectanglesCommon(room, selectionPreviews, previewBorder, previewFill, drawnSelections, nil, marquee)
-    drawSelectionRectanglesCommon(room, selectionTargets, completeBorder, completeFill, drawnSelections, skipTarget)
+    drawSelectionRectanglesCommon(room, selectionPreviews, previewBorder, previewFill, drawnSelections, marquee)
+    local targets = gizmo and gizmo.others or selectionTargets
+    if targets and #targets > 0 then
+        drawSelectionRectanglesCommon(room, targets, completeBorder, completeFill, drawnSelections)
+    end
 end
 
 local function drawAxisBoundMovementLines(room)
@@ -563,6 +568,9 @@ local function getResizeCallback(room, layer, targets, offsetX, offsetY, directi
             local resized = selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY, mouseDrag and "drag" or nil)
 
             if resized then
+                if mouseDrag and legacyDecalResize and item.layer ~= "decalsFg" and item.layer ~= "decalsBg" then
+                    legacyDecalResize.otherChanged = true
+                end
                 redraw = true
             end
 
@@ -599,9 +607,9 @@ local function getRotationCallback(room, layer, targets, direction, redrawInCall
     end
 end
 
-local function getAreaFlipCallback(room, layer, targets, horizontal, vertical, redrawInCallback)
+local function getAreaFlipCallback(room, layer, targets, horizontal, vertical, redrawInCallback, area)
     local backingMatrices = tiles.getBackingMatrices(targets)
-    local targetArea = utils.rectangle(utils.coverRectangles(targets))
+    local targetArea = area or utils.rectangle(utils.coverRectangles(targets))
 
     return function()
         local redraw = false
@@ -695,11 +703,11 @@ local function flipItems(room, layer, targets, horizontal, vertical, callForward
     return snapshot, redraw
 end
 
-local function areaFlipItems(room, layer, targets, horizontal, vertical, callForward)
+local function areaFlipItems(room, layer, targets, horizontal, vertical, area)
     targets = retainDecalTargets(targets)
-    local forward = getAreaFlipCallback(room, layer, targets, horizontal, vertical)
-    local backward = getAreaFlipCallback(room, layer, targets, horizontal, vertical, true)
-    local snapshot, redraw = snapshotUtils.roomLayerRevertableSnapshot(forward, backward, room, layer, "Selection resized", callForward)
+    local forward = getAreaFlipCallback(room, layer, targets, horizontal, vertical, false, area)
+    local backward = getAreaFlipCallback(room, layer, targets, horizontal, vertical, true, area)
+    local snapshot, redraw = snapshotUtils.roomLayerRevertableSnapshot(forward, backward, room, layer, "Selection resized")
 
     return snapshot, redraw
 end
@@ -975,12 +983,7 @@ local function handleItemMovementKeys(room, key, scancode, isrepeat)
         end
 
         if targetKey == key then
-            local snapshot, redraw = moveItems(room, tool.layer, selectionTargets, offsetX, offsetY)
-
-            if redraw then
-                history.addSnapshot(snapshot)
-                selectionUtils.redrawTargetLayers(room, selectionTargets)
-            end
+            runSelectionCommand(room, moveItems, selectionItemUtils.moveSelection, "Selection moved", offsetX, offsetY)
 
             return true
         end
@@ -1000,16 +1003,7 @@ local function handleItemResizeKeys(room, key, scancode, isrepeat)
         end
 
         if targetKey == key then
-            if recordDecalResizeKey(room, offsetX, offsetY, directionX, directionY) then
-                return true
-            end
-
-            local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, offsetX, offsetY, directionX, directionY)
-
-            if redraw then
-                history.addSnapshot(snapshot)
-                selectionUtils.redrawTargetLayers(room, selectionTargets)
-            end
+            runSelectionCommand(room, resizeItems, selectionItemUtils.resizeSelection, "Selection resized", offsetX, offsetY, directionX, directionY)
 
             return true
         end
@@ -1024,12 +1018,7 @@ local function handleItemRotateKeys(room, key, scancode, isrepeat)
         local targetKey = configs.editor[configKey]
 
         if targetKey == key then
-            local snapshot, redraw = rotateItems(room, tool.layer, selectionTargets, direction)
-
-            if redraw then
-                history.addSnapshot(snapshot)
-                selectionUtils.redrawTargetLayers(room, selectionTargets)
-            end
+            runSelectionCommand(room, rotateItems, selectionItemUtils.rotateSelection, "Selection rotated", direction)
 
             return true
         end
@@ -1044,12 +1033,7 @@ local function handleItemFlipKeys(room, key, scancode, isrepeat)
         local targetKey = configs.editor[configKey]
 
         if targetKey == key then
-            local snapshot, redraw = flipItems(room, tool.layer, selectionTargets, horizontal, vertical)
-
-            if redraw then
-                history.addSnapshot(snapshot)
-                selectionUtils.redrawTargetLayers(room, selectionTargets)
-            end
+            runSelectionCommand(room, flipItems, selectionItemUtils.flipSelection, "Selection flipped", horizontal, vertical)
 
             return true
         end
@@ -1263,130 +1247,249 @@ local function pasteItemsHotkey()
     end
 end
 
-local function decalTarget(room)
-    local target = selectionTargets and #selectionTargets == 1 and selectionTargets[1]
-    if not room or not target or target.node ~= 0
-        or (target.layer ~= "decalsFg" and target.layer ~= "decalsBg")
-        or not state.getLayerShouldRender(target.layer)
-        or not decals.renderFilterPredicate(room, target.item, target.layer == "decalsFg") then
+-- Cache layer indices by identity. A paste, delete or transfer can move a slot,
+-- so validate it against the live layer before every use.
+local decalSlots = setmetatable({}, {__mode = "k"})
+
+local function decalMembers(room)
+    if not room or not selectionTargets or #selectionTargets == 0 then
         return
     end
 
-    local items = room[target.layer]
-    if items and items[decalSlot] ~= target.item then
-        decalSlot = nil
-        for index, item in ipairs(items) do
-            if item == target.item then
-                decalSlot = index
-                break
+    local members, others, seen = {}, {}, {}
+    for i, target in ipairs(selectionTargets) do
+        local item, layer = target.item, target.layer
+        if layer ~= "decalsFg" and layer ~= "decalsBg" then
+            table.insert(others, target)
+        elseif not item or target.node ~= 0 or seen[item] then
+            return
+        else
+            local items = room[layer]
+            if not items then
+                return
             end
+            if items[decalSlots[item]] ~= item then
+                for index, decal in ipairs(items) do
+                    decalSlots[decal] = index
+                end
+                if items[decalSlots[item]] ~= item then
+                    return
+                end
+            end
+            seen[item] = true
+            members[#members + 1] = {index = i, target = target, item = item, layer = layer, slot = decalSlots[item],
+                before = decalTransform.read(item)}
         end
     end
-    if items and decalSlot then
-        return target, decalSlot
+    return #members > 0 and members or nil, others
+end
+
+local function decalVisible(room, member)
+    return state.getLayerShouldRender(member.layer)
+        and decals.renderFilterPredicate(room, member.item, member.layer == "decalsFg")
+end
+
+-- Each layout is both the rendered geometry and the hit target. During capture
+-- reuse its handle tables, updating only screen coordinates and orientation.
+local function updateLayouts(gizmo, room)
+    if gizmo.independent then
+        for i, member in ipairs(gizmo.members) do
+            local pose = member.after or member.before
+            local frame = member.displayFrame or member.frame
+            gizmo[i] = decalTransform.layout(frame, pose, room, state.viewport, gizmo[i])
+        end
+    else
+        gizmo[1] = decalTransform.layout(gizmo.frame, gizmo.pose, room, state.viewport, gizmo[1])
     end
+    return gizmo
 end
 
 local function decalLayout(room)
-    local target, slot = decalTarget(room)
-    if target and state.viewport.visible then
-        local pose = decalGesture and decalGesture.pose or decalTransform.read(target.item)
-        local drawable = decals.getTransformDrawable(room, target.item)
-        local frame = decalTransform.frame(drawable, pose)
-        if frame then
-            return decalTransform.layout(frame, pose, room, state.viewport), target, slot, frame, pose, drawable
+    if not state.viewport.visible then
+        return
+    end
+    if decalGesture then
+        return updateLayouts(decalGesture.gizmo, room)
+    end
+
+    local members, others = decalMembers(room)
+    local all = tool.isLayerSelected("allLayers")
+    if not members or not all and #others > 0 then
+        return
+    end
+    for _, member in ipairs(members) do
+        if not decalVisible(room, member) then
+            return
+        end
+        member.drawable = decals.getTransformDrawable(room, member.item)
+        member.frame = decalTransform.frame(member.drawable, member.before)
+        if not member.frame then
+            return
         end
     end
-end
-
-local function withinViewport(x, y)
-    return x >= 0 and y >= 0 and x < state.viewport.width and y < state.viewport.height
-end
-
-local function hitDecalLayout(layout, x, y)
-    if layout and withinViewport(x, y) then
-        return decalTransform.hit(layout, x, y)
+    local gizmo = {members = members, others = others, independent = all and #members > 1}
+    if #members == 1 then
+        gizmo.frame, gizmo.pose = members[1].frame, members[1].before
+    elseif not all then
+        gizmo.frame, gizmo.pose = decalTransform.groupFrame(members)
+        if not gizmo.frame then
+            return
+        end
     end
+    return updateLayouts(gizmo, room)
 end
 
-local function invalidateDecal(room, layer)
-    celesteRender.invalidateRoomCache(room, {layer, "complete", "canvas"})
-    if state.getSelectedRoom() == room then
-        celesteRender.forceRoomBatchRender(room, state)
-    end
-end
-
-local function recordDecalTransform(room, target, slot, before, after, description)
-    if decalTransform.equal(before, after) then
+local function hitDecalLayout(gizmo, x, y)
+    if not gizmo or x < 0 or y < 0 or x >= state.viewport.width or y >= state.viewport.height then
         return
     end
 
-    local item, layer, document = target.item, target.layer, state.map
+    -- Prefer visible handles over edge grabs, then the closest center.
+    -- On an exact tie the last drawn handle is on top.
+    local hit, driver, best, onHandle
+    for i, layout in ipairs(gizmo) do
+        local index, distance, handle = decalTransform.hit(layout, x, y)
+        if index and (not hit or handle and not onHandle or handle == onHandle and distance <= best) then
+            hit, driver, best, onHandle = index, i, distance, handle
+        end
+    end
+    return hit, driver
+end
+
+local function decalIdentity(item)
     local identity = utils.deepcopy(item)
     decalTransform.apply(identity, {})
+    return identity
+end
 
-    local function replay(expected, nextPose)
-        local items = state.map == document and state.getRoomByName(room.name) == room and room[layer]
-        local current = items and items[slot]
-        local currentIdentity = utils.deepcopy(current)
-        if currentIdentity then
-            decalTransform.apply(currentIdentity, {})
+-- Keep only immutable poses and target identity in history, never the preview
+-- drawables or renderer caches. Inverse resize commands cannot recover clamping.
+local function recordDecalTransform(room, members, description, otherEntry)
+    local document, changes, changed = state.map, {}, false
+    local layers, dirty = {"complete", "canvas"}, {}
+    for i, member in ipairs(members) do
+        local items = room and room[member.layer]
+        if not items or items[member.slot] ~= member.item then
+            return
         end
-
-        if not current or not decalTransform.equivalent(current, expected) or not utils.equals(currentIdentity, identity) then
-            logging.warning("Decal transform history target no longer matches its original layer slot.")
-            return false
+        local after = decalTransform.read(member.after or member.item)
+        changed = changed or not decalTransform.equal(member.before, after)
+        changes[i] = {item = member.item, layer = member.layer, slot = member.slot,
+            before = member.before, after = after, identity = decalIdentity(member.item)}
+        if not dirty[member.layer] then
+            dirty[member.layer] = true
+            table.insert(layers, member.layer)
         end
+    end
+    if not changed then
+        if otherEntry then
+            history.addSnapshot(otherEntry)
+        end
+        return
+    end
 
-        decalTransform.apply(current, nextPose)
+    local function apply(key)
+        local live, selections = {}, {}
+        for _, change in ipairs(changes) do
+            local item = room[change.layer][change.slot]
+            live[change.item] = item
+            change.item = item
+            decalTransform.apply(item, change[key])
+        end
         if state.getSelectedRoom() == room then
-            for _, selected in ipairs(selectionTargets) do
-                if selected.layer == layer and (selected.item == item or selected.item == target.item) then
-                    selected.item = current
-                    selectionUtils.updateSelectionRectangles(room, {selected})
+            for _, target in ipairs(selectionTargets) do
+                if dirty[target.layer] and live[target.item] then
+                    target.item = live[target.item]
+                    table.insert(selections, target)
                 end
             end
+            selectionUtils.updateSelectionRectangles(room, selections)
         end
-        item = current
-        invalidateDecal(room, layer)
+    end
+
+    local function redraw()
+        celesteRender.invalidateRoomCache(room, layers)
+        if state.getSelectedRoom() == room then
+            celesteRender.forceRoomBatchRender(room, state)
+        end
+    end
+
+    local function replay(expected, nextPose)
+        -- Validate the whole command before touching any member.
+        local validRoom = state.map == document and state.getRoomByName(room.name) == room
+        for _, change in ipairs(changes) do
+            local items = validRoom and room[change.layer]
+            local current = items and items[change.slot]
+            if not current or (#changes > 1 and current ~= change.item)
+                or not decalTransform.equivalent(current, change[expected])
+                or not utils.equals(decalIdentity(current), change.identity) then
+                logging.warning("Decal transform history target no longer matches its original layer slot.")
+                return false
+            end
+        end
+        if otherEntry then
+            local callback = nextPose == "before" and otherEntry.backward or otherEntry.forward
+            callback(otherEntry.data)
+        end
+        apply(nextPose)
+        redraw()
         return true
     end
 
     local entry = snapshot.create(description, {},
-        function() return replay(after, before) end,
-        function() return replay(before, after) end)
+        function() return replay("after", "before") end,
+        function() return replay("before", "after") end)
     entry.checkedReplay = true
-
-    decalTransform.apply(item, after)
-    selectionUtils.updateSelectionRectangles(room, {target})
+    apply("after")
     history.addSnapshot(entry)
-    invalidateDecal(room, layer)
+    redraw()
 end
 
-recordDecalResizeKey = function(room, offsetX, offsetY, directionX, directionY)
-    local target, slot = decalTarget(room)
-    if not target then
-        return false
+-- Mixed selections retain the normal tile/entity callbacks. Only the decal
+-- subset uses exact snapshots, with both parts published as one command.
+runSelectionCommand = function(room, operation, decalCallback, description, ...)
+    local members, others = decalMembers(room)
+    local targets = members and others or selectionTargets
+    local otherEntry
+    if #targets > 0 then
+        local entry, redraw = operation(room, tool.layer, targets, ...)
+        if redraw then
+            selectionUtils.redrawTargetLayers(room, targets)
+            otherEntry = entry
+        end
     end
-
-    local before = decalTransform.read(target.item)
-    if selectionItemUtils.resizeSelection(room, target.layer, target, offsetX, offsetY, directionX, directionY) then
-        -- The legacy command's halving and doubling have different clamp points.
-        -- Keep the command behavior and undo the actual field changes.
-        recordDecalTransform(room, target, slot, before, decalTransform.read(target.item), "Decal resized")
+    if members then
+        if operation == areaFlipItems and tool.isLayerSelected("allLayers") then
+            decalCallback = selectionItemUtils.flipSelection
+        end
+        for _, member in ipairs(members) do
+            decalCallback(room, member.layer, member.target, ...)
+        end
+        recordDecalTransform(room, members, description, otherEntry)
+    elseif otherEntry then
+        history.addSnapshot(otherEntry)
     end
-    return true
 end
 
 local function validDecalGesture(gesture)
     if tools.currentTool ~= tool or state.map ~= gesture.document or state.getSelectedRoom() ~= gesture.room
-        or not state.viewport.visible or not decalTransform.equal(gesture.target.item, gesture.drag.before) then
+        or not state.viewport.visible or not selectionTargets or #selectionTargets ~= gesture.selectionCount then
         return false
     end
-
-    local target, slot = decalTarget(gesture.room)
-    local drawable = target == gesture.target and decals.getTransformDrawable(gesture.room, target.item)
-    return slot == gesture.slot and drawable and drawable.meta == gesture.meta and drawable.quad == gesture.quad
+    for _, member in ipairs(gesture.members) do
+        local target = selectionTargets[member.index]
+        local items = gesture.room[member.layer]
+        if target ~= member.target or target.node ~= 0 or target.layer ~= member.layer or target.item ~= member.item
+            or not items or items[member.slot] ~= member.item or not decalVisible(gesture.room, member)
+            or not decalTransform.equal(member.item, member.before) then
+            return false
+        end
+        local meta = atlases.getResource(member.item.texture, member.item.atlas)
+        if not meta or meta ~= member.drawable.meta or (member.item.quad or meta.quad) ~= member.drawable.quad then
+            return false
+        end
+    end
+    return true
 end
 
 function tool.getDecalTransformPreview()
@@ -1395,12 +1498,7 @@ function tool.getDecalTransformPreview()
         if not validDecalGesture(gesture) then
             cancelDecalGesture()
         elseif not decalTransform.equal(gesture.drag.before, gesture.pose) then
-            local drawable = gesture.drawable
-            local pose = gesture.pose
-            drawable.x, drawable.y = pose.x, pose.y
-            drawable.scaleX, drawable.scaleY = pose.scaleX or 1, pose.scaleY or 1
-            drawable.rotation = math.rad(pose.rotation or 0)
-            return {room = gesture.room, item = gesture.target.item, drawable = drawable}
+            return gesture.preview
         end
     end
 end
@@ -1430,14 +1528,14 @@ local function updateCursor()
     previousCursor = cursorUtils.setCursor(cursor, decalHover and cursorUtils.previousCursor or previousCursor)
 end
 
-local function updateSelectionTargets(x, y)
-    if selectionTargets then
-        local couldResize = #selectionTargets > 0
+local function updateSelectionTargets(x, y, targets)
+    targets = targets or selectionTargets
+    resizeDirectionPreview = nil
+    if targets then
+        local couldResize = #targets > 0
 
         if couldResize then
              -- TODO - Put sensitivity in config?
-
-            resizeDirectionPreview = nil
 
             local room = state.getSelectedRoom()
             local viewport = viewportHandler.viewport
@@ -1447,7 +1545,7 @@ local function updateSelectionTargets(x, y)
             local point = utils.point(x, y)
 
             -- Find first selection where we are on the border
-            for _, preview in ipairs(selectionTargets) do
+            for _, preview in ipairs(targets) do
                 local mainTarget = preview.node == 0
 
                 if mainTarget then
@@ -1527,6 +1625,8 @@ local function selectionFinished(x, y, fromClick)
 end
 
 local function resizeStarted(x, y)
+    local members, others = decalMembers(state.getSelectedRoom())
+    legacyDecalResize = members and {members = members, others = others}
     dragStartX = x
     dragStartY = y
 end
@@ -1534,22 +1634,21 @@ end
 local function resizeFinished(x, y)
     local hasResizeDelta = resizeLastOffsetX and resizeLastOffsetY and (resizeLastOffsetX ~= 0 or resizeLastOffsetY ~= 0)
 
-    if selectionTargets and #selectionTargets > 0 and resizeDirection and hasResizeDelta then
-        local room = state.getSelectedRoom()
+    local room = state.getSelectedRoom()
+    local otherEntry
+    if resizeDirection and hasResizeDelta and selectionTargets and #selectionTargets > 0 then
         local directionX, directionY = unpack(resizeDirection)
-        local deltaX, deltaY = resizeLastOffsetX, resizeLastOffsetY
-        local offsetX, offsetY = deltaX * directionX, deltaY * directionY
-
-        -- Don't call forward function, we have already resized the items
-        local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, offsetX, offsetY, directionX, directionY, false, true)
-
-        if snapshot then
-            history.addSnapshot(snapshot)
+        local targets = legacyDecalResize and legacyDecalResize.others or selectionTargets
+        if not legacyDecalResize or legacyDecalResize.otherChanged then
+            otherEntry = resizeItems(room, tool.layer, targets, resizeLastOffsetX * directionX,
+                resizeLastOffsetY * directionY, directionX, directionY, false, true)
         end
-
-        if redraw then
-            selectionUtils.redrawTargetLayers(room, selectionTargets)
-        end
+    end
+    if legacyDecalResize then
+        recordDecalTransform(room, legacyDecalResize.members, "Selection resized", otherEntry)
+        legacyDecalResize = nil
+    elseif otherEntry then
+        history.addSnapshot(otherEntry)
     end
 
     resizeDirection = nil
@@ -1561,6 +1660,8 @@ local function resizeFinished(x, y)
 end
 
 local function movementStarted(x, y)
+    local members, others = decalMembers(state.getSelectedRoom())
+    legacyDecalMove = members and {members = members, others = others}
     dragStartX = x
     dragStartY = y
 
@@ -1574,16 +1675,18 @@ local function movementFinished(x, y)
     if selectionTargets and #selectionTargets > 0 and hasMovementDelta then
         -- Don't call forward function, we have already moved the items
         local room = state.getSelectedRoom()
-        local snapshot, redraw = moveItems(room, tool.layer, selectionTargets, dragMovementTotalX, dragMovementTotalY, false)
-
-        if snapshot then
-            history.addSnapshot(snapshot)
+        local targets = legacyDecalMove and legacyDecalMove.others or selectionTargets
+        local entry
+        if #targets > 0 then
+            entry = moveItems(room, tool.layer, targets, dragMovementTotalX, dragMovementTotalY, false)
         end
-
-        if redraw then
-            selectionUtils.redrawTargetLayers(room, selectionTargets)
+        if legacyDecalMove then
+            recordDecalTransform(room, legacyDecalMove.members, "Selection moved", entry)
+        elseif entry then
+            history.addSnapshot(entry)
         end
     end
+    legacyDecalMove = nil
 
     movementActive = false
     movementLastOffsetX = nil
@@ -1651,12 +1754,7 @@ end
 local function areaFlipHotkeyCommon(horizontal, vertical)
     return function()
         local room = state.getSelectedRoom()
-        local snapshot, redraw = areaFlipItems(room, tool.layer, selectionTargets, horizontal, vertical)
-
-        if redraw then
-            history.addSnapshot(snapshot)
-            selectionUtils.redrawTargetLayers(room, selectionTargets)
-        end
+        runSelectionCommand(room, areaFlipItems, selectionItemUtils.areaFlipSelection, "Selection flipped", horizontal, vertical, utils.rectangle(utils.coverRectangles(selectionTargets)))
     end
 end
 
@@ -1668,19 +1766,66 @@ local behaviorUpdatingModifiersKey = {
 
 local behaviorUpdatingModifiersKeyState = {}
 
-local function startDecalGesture(room, target, slot, frame, pose, drawable, layout, hit, x, y, button)
-    local handle = layout.handles[hit]
+local function startDecalGesture(room, gizmo, driver, hit, x, y, button)
+    local members = gizmo.members
+    local handle = gizmo[driver].handles[hit]
+    local frame, pose = gizmo.frame, gizmo.pose
+    if gizmo.independent then
+        frame, pose = members[driver].frame, members[driver].before
+    end
     local gesture = {
-        room = room, document = state.map, target = target, slot = slot, pose = pose,
-        drawable = drawable, meta = drawable.meta, quad = drawable.quad, handle = hit,
+        room = room, document = state.map, members = members, pose = pose,
+        preview = {room = room, members = members}, handle = hit,
+        gizmo = gizmo, driver = driver, selectionCount = #selectionTargets,
         displayOffsetX = handle.x - handle.edgeX, displayOffsetY = handle.y - handle.edgeY,
         drag = decalTransform.begin(frame, pose, handle, room, state.viewport, x, y)
     }
 
+    if gizmo.independent then
+        decalTransform.beginIndependent(gesture.drag, members)
+    else
+        gizmo.frame = table.shallowcopy(frame)
+    end
+    if #members == 1 then
+        gesture.preview.item, gesture.preview.drawable = members[1].item, members[1].drawable
+    else
+        for _, member in ipairs(members) do
+            member.after = decalTransform.read(member.before)
+            if gizmo.independent and gesture.drag.rotation then
+                member.displayFrame = table.shallowcopy(member.frame)
+            end
+        end
+    end
+
     local function move(px, py)
         if validDecalGesture(gesture) then
+            local precise = keyboardHelper.modifierHeld(configs.editor.precisionModifier)
+            if gesture.drag.rotation then
+                precise = keyboardHelper.modifierControl()
+            end
             gesture.pose = decalTransform.update(gesture.drag, room, state.viewport, px, py,
-                keyboardHelper.modifierHeld(configs.editor.precisionModifier), keyboardHelper.modifierShift())
+                precise, keyboardHelper.modifierShift())
+            if gizmo.independent then
+                decalTransform.updateIndependent(members, gesture.drag, gesture.pose)
+            else
+                gizmo.pose = gesture.pose
+                local angle = math.rad(gesture.pose.rotation or 0)
+                gizmo.frame.c, gizmo.frame.s = math.cos(angle), math.sin(angle)
+                if #members == 1 then
+                    members[1].after = gesture.pose
+                else
+                    decalTransform.updateGroup(members, gesture.drag, gesture.pose)
+                end
+            end
+            for _, member in ipairs(members) do
+                local drawable, after = member.drawable, member.after
+                drawable.x, drawable.y = after.x, after.y
+                drawable.scaleX, drawable.scaleY = after.scaleX or 1, after.scaleY or 1
+                drawable.rotation = math.rad(after.rotation or 0)
+                if member.displayFrame then
+                    member.displayFrame.c, member.displayFrame.s = math.cos(drawable.rotation), math.sin(drawable.rotation)
+                end
+            end
         else
             cancelDecalGesture()
         end
@@ -1689,7 +1834,7 @@ local function startDecalGesture(room, target, slot, frame, pose, drawable, layo
     local function release(px, py)
         if validDecalGesture(gesture) then
             move(px, py)
-            recordDecalTransform(room, target, slot, gesture.drag.before, gesture.pose,
+            recordDecalTransform(room, members,
                 gesture.drag.rotation and "Decal rotated" or "Decal resized")
         end
         decalGesture, decalHover = nil, nil
@@ -1719,20 +1864,20 @@ function tool.mousepressed(x, y, button, istouch, presses)
 
     if button == actionButton then
         local room = state.getSelectedRoom()
-        local layout, target, slot, frame, pose, drawable = decalLayout(room)
-        local hit = hitDecalLayout(layout, x, y)
+        local gizmo = decalLayout(room)
+        local hit, driver = hitDecalLayout(gizmo, x, y)
 
-        if hit and startDecalGesture(room, target, slot, frame, pose, drawable, layout, hit, x, y, button) then
+        if hit and startDecalGesture(room, gizmo, driver, hit, x, y, button) then
             return true
-        end
-        if layout then
-            resizeDirectionPreview = nil
         end
         decalHover = nil
         local cursorX, cursorY = toolUtils.getCursorPositionInRoom(x, y)
 
         -- Set up in this order: resize, move, select
         if cursorX and cursorY then
+            if gizmo then
+                updateSelectionTargets(cursorX, cursorY, gizmo.others)
+            end
             movementAttemptToActivate(cursorX, cursorY)
 
             if resizeDirectionPreview then
@@ -1866,7 +2011,8 @@ local function behaviorModifiersChanged()
 end
 
 local function updateVisualsOnBehaviorChange(key)
-    if behaviorModifiersChanged() or (decalGesture and (key == "lshift" or key == "rshift")) then
+    local transformKey = key == "lshift" or key == "rshift" or key == "lctrl" or key == "rctrl"
+    if behaviorModifiersChanged() or (decalGesture and transformKey) then
         local x, y = viewportHandler.getMousePosition()
 
         -- Send mousemoved event to update visuals
@@ -1897,14 +2043,10 @@ function tool.mousemoved(x, y, dx, dy, istouch)
             end
 
         else
-            local layout = decalLayout(state.getSelectedRoom())
-            local hit = hitDecalLayout(layout, x, y)
-            decalHover = hit and layout.handles[hit] or nil
-            if layout then
-                resizeDirectionPreview = nil
-            else
-                updateSelectionTargets(cursorX, cursorY)
-            end
+            local gizmo = decalLayout(state.getSelectedRoom())
+            local hit, driver = hitDecalLayout(gizmo, x, y)
+            decalHover = hit and gizmo[driver].handles[hit] or nil
+            updateSelectionTargets(cursorX, cursorY, gizmo and gizmo.others)
         end
     end
 
@@ -2027,25 +2169,40 @@ function tool.draw()
             local completeBorder, completeFill = appearance.committed()
             local previewBorder, previewFill = appearance.preview()
 
-            local layout, target
+            local gizmo
             if selectionCompleted and #selectionPreviews == 0 and not resizeDirection then
-                layout, target = decalLayout(room)
+                gizmo = decalLayout(room)
             end
             drawItemSelections(room, completeBorder, previewBorder)
-            drawSelectionRectangles(room, completeBorder, completeFill, previewBorder, previewFill, target)
+            drawSelectionRectangles(room, completeBorder, completeFill, previewBorder, previewFill, gizmo)
 
-            if layout then
+            if gizmo then
                 love.graphics.origin()
                 love.graphics.intersectScissor(0, 0, state.viewport.width, state.viewport.height)
-                local hover = decalGesture and decalGesture.handle
-                if not hover and decalHover then
-                    hover = hitDecalLayout(layout, viewportHandler.getMousePosition())
-                elseif decalGesture and not decalGesture.drag.rotation then
-                    local handle = layout.handles[hover]
-                    handle.x = handle.edgeX + decalGesture.displayOffsetX
-                    handle.y = handle.edgeY + decalGesture.displayOffsetY
+                local hover, driver
+                if decalGesture then
+                    hover, driver = decalGesture.handle, decalGesture.driver
+                    if not decalGesture.drag.rotation then
+                        local handle = gizmo[driver].handles[hover]
+                        handle.x = handle.edgeX + decalGesture.displayOffsetX
+                        handle.y = handle.edgeY + decalGesture.displayOffsetY
+                    end
+                elseif decalHover then
+                    hover, driver = hitDecalLayout(gizmo, viewportHandler.getMousePosition())
                 end
-                decalTransform.draw(layout, completeBorder, completeFill, hover)
+                local shared = not gizmo.independent and #gizmo.members > 1
+                if shared then
+                    decalTransform.drawGroupFill(gizmo.members, room, state.viewport, completeFill)
+                end
+                local fill = not shared and completeFill
+                for i, layout in ipairs(gizmo) do
+                    if i ~= driver then
+                        decalTransform.draw(layout, completeBorder, fill)
+                    end
+                end
+                if driver then
+                    decalTransform.draw(gizmo[driver], completeBorder, fill, hover)
+                end
             end
         end
         love.graphics.pop()
