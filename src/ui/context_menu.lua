@@ -12,26 +12,59 @@ local contextMenuRoot
 local contextMenuHandler = {}
 local contextStack = {}
 
+local function findContextMenu(contextMenu)
+    for i = #contextStack, 1, -1 do
+        if contextStack[i] == contextMenu then
+            return i
+        end
+    end
+end
+
+local function closeContextMenu(contextMenu)
+    if not contextMenu or contextMenu.__contextMenuClosed then
+        return
+    end
+
+    local index = findContextMenu(contextMenu)
+
+    if not index then
+        return
+    end
+
+    contextMenu.__contextMenuClosed = true
+
+    contextMenu:removed()
+    contextMenu:removeSelf()
+
+    for i = #contextStack, 1, -1 do
+        if contextStack[i] == contextMenu then
+            table.remove(contextStack, i)
+
+            break
+        end
+    end
+end
+
 local function keyReleaseHook(orig, self, key, ...)
     if key == "escape" then
-        -- Remove this item and all stack items after it
+        -- Remove the menu spawned by the current target and every menu opened from it
+        local openedMenus = {}
+
+        for i = 1, #contextStack do
+            openedMenus[i] = contextStack[i]
+        end
 
         local found = false
 
-        for i, contextMenu in ipairs(contextStack) do
-            if not found then
-                local spawnedFrom = contextMenu.spawnedFrom
+        for _, contextMenu in ipairs(openedMenus) do
+            local spawnedFrom = contextMenu.spawnedFrom
 
-                if targetElement == spawnedFrom then
-                    found = true
-                end
+            if not found and targetElement == spawnedFrom then
+                found = true
             end
 
             if found then
-                contextMenu:removed()
-                contextMenu:removeSelf()
-
-                contextStack[i] = nil
+                closeContextMenu(contextMenu)
             end
         end
 
@@ -76,9 +109,9 @@ function contextMenuHandler.contextWindowUpdate(orig, self, dt)
     local focusing = ui.focusing
 
     for i = #contextStack, 1, -1 do
-        local target
         local contextMenu = contextStack[i]
-        local spawnedFrom = i > 1 and contextStack[i + 1] or targetElement
+        local target
+        local spawnedFrom = contextStack[i + 1] or targetElement
         local visibilityMode = contextMenu.visibilityMode
 
         if visibilityMode == "hovered" then
@@ -96,35 +129,31 @@ function contextMenuHandler.contextWindowUpdate(orig, self, dt)
             target = target._parentProxy or target.parent
         end
 
-        contextStack[i]:removed()
-        contextStack[i]:removeSelf()
-        contextStack[i] = nil
+        closeContextMenu(contextMenu)
     end
 end
 
 function contextMenuHandler.showContextMenu(widget, options)
     targetElement = ui.hovering
 
-    local stackSize = #contextStack
-    local foundTarget = false
+    -- Menus opened from inside an open context menu are nested inside it; keep that chain
+    local anchorIndex
+    local target = targetElement
 
-    for i = 1, stackSize do
-        local contextMenu = contextStack[i]
+    while target do
+        anchorIndex = findContextMenu(target)
 
-        if not foundTarget then
-            local spawnedFrom = contextMenu.spawnedFrom
-
-            if targetElement == spawnedFrom then
-                foundTarget = true
-            end
+        if anchorIndex then
+            break
         end
 
-        if foundTarget then
-            contextMenu:removed()
-            contextMenu:removeSelf()
+        target = target._parentProxy or target.parent
+    end
 
-            contextStack[i] = nil
-        end
+    local firstToClose = anchorIndex and anchorIndex + 1 or 1
+
+    while #contextStack >= firstToClose do
+        closeContextMenu(contextStack[#contextStack])
     end
 
     local windowContent = widgetUtils.getSimpleOverlayWidget(widget)

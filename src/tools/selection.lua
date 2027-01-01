@@ -1979,6 +1979,85 @@ local function startDecalGesture(room, gizmo, driver, hit, x, y, button)
     end
 end
 
+local objectSelectionLayers = {
+    entities = true,
+    triggers = true,
+    decalsFg = true,
+    decalsBg = true
+}
+
+local function getObjectSelectionLayer(layer)
+    if type(layer) == "table" then
+        local layers = {}
+
+        for _, layerName in ipairs(layer) do
+            if objectSelectionLayers[layerName] then
+                table.insert(layers, layerName)
+            end
+        end
+
+        if #layers == 0 then
+            return nil
+        end
+
+        return layers
+
+    elseif objectSelectionLayers[layer] then
+        return layer
+    end
+
+    return nil
+end
+
+local function roomHasSelectableObjectAt(room, x, y)
+    if not room then
+        return false
+    end
+
+    local layer = getObjectSelectionLayer(tool.layer)
+
+    if not layer then
+        return false
+    end
+
+    local cursorX, cursorY = viewportHandler.getRoomCoordinates(room, x, y)
+
+    if not cursorX or not cursorY then
+        return false
+    end
+
+    local onTriggers = tool.isLayerSelected("allLayers") or tool.isLayerSelected("triggers")
+
+    if onTriggers and configs.font.selectTriggerByClickingText and subLayers.getShouldLayerRender("triggers", -1) then
+        local triggers = layerHandlers.getHandler("triggers")
+        local trigger = require("trigger_text").findTriggerAt(room, cursorX - 1, cursorY - 1, function(item)
+            return subLayers.getShouldLayerRender("triggers", item._editorLayer or 0)
+                and triggers.selectionFilterPredicate(room, "triggers", tool.subLayer, item)
+        end)
+
+        if trigger then
+            return true
+        end
+    end
+
+    local rectangle = utils.rectangle(cursorX - 1, cursorY - 1, 3, 3)
+    local selections = selectionUtils.getSelectionsForRoomInRectangle(room, layer, tool.subLayer, rectangle)
+
+    return #selections > 0
+end
+
+function tool.hitsSelectableItemAt(x, y)
+    if tool.hitsDecalGizmo(x, y) then
+        return true
+    end
+
+    return roomHasSelectableObjectAt(state.getSelectedRoom(), x, y)
+end
+
+function tool.hitsSelectableItemInRoomAt(room, x, y)
+    return roomHasSelectableObjectAt(room, x, y)
+end
+
 function tool.hitsDecalGizmo(x, y)
     return hitDecalLayout(decalLayout(state.getSelectedRoom()), x, y) ~= nil
 end

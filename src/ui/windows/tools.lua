@@ -26,6 +26,9 @@ local utils = require("utils")
 local cursorUtils = require("utils.cursor")
 local keyboardHelper = require("utils.keyboard")
 local loadedState = require("loaded_state")
+local roomEditor = require("ui.room_editor")
+local sceneHandler = require("scene_handler")
+local mapItemUtils = require("map_item_utils")
 local namePreviewFocus = require("ui.name_preview_focus")
 local subLayers = require("sub_layers")
 local history = require("history")
@@ -241,6 +244,18 @@ local materialSourceIconsEnabled = true
 
 local thumbnailSize
 local thumbnailPadding
+
+local function getTileListScale()
+    return configs.ui.theme.uiScale or 1
+end
+
+local function getTileListRowHeight()
+    return math.max(1, math.floor((thumbnailSize + thumbnailPadding * 2) * getTileListScale()))
+end
+
+local function getTileThumbnailSize()
+    return math.max(1, math.floor(thumbnailSize * getTileListScale()))
+end
 
 -- Hierarchy is conveyed by indentation only; entries have no bullet prefix.
 local function formatHierarchyText(text, indent, interactive, flat)
@@ -683,8 +698,8 @@ local function getPathTreeItems(materials, currentTool, currentLayer, favoritesL
         item.currentLayer = currentLayer
 
         local rowHeight = (tiles.tileLayers[currentLayer] or currentLayer == "sceneryObj")
-            and (thumbnailSize + thumbnailPadding * 2)
-            or math.floor(22 * (configs.ui.theme.uiScale or 1))
+            and getTileListRowHeight()
+            or math.floor(22 * getTileListScale())
 
         item.height = item.height or rowHeight
         item.contentHeight = item.height
@@ -1894,9 +1909,9 @@ local function materialDataToElement(list, data, element)
             or toolHandler.getLayer() == "sceneryObj"
 
             if tileList then
-                element.minHeight = thumbnailSize + thumbnailPadding * 2
-                element.style.padding = thumbnailPadding
-                element.style.spacing = 6
+                element.minHeight = getTileListRowHeight()
+                element.style.padding = math.max(1, math.floor(thumbnailPadding * getTileListScale()))
+                element.style.spacing = math.max(1, math.floor(6 * getTileListScale()))
 
             else
                 element.minHeight = -1
@@ -2073,12 +2088,12 @@ local function materialDataToElement(list, data, element)
                 element._thumbnailCanvas = getFallbackThumbnailCanvas()
             end
 
-            element.style.padding = thumbnailPadding
-            element.style.spacing = 6
+            element.style.padding = math.max(1, math.floor(thumbnailPadding * getTileListScale()))
+            element.style.spacing = math.max(1, math.floor(6 * getTileListScale()))
 
             -- Fixed height: the magic list scrolls by a fixed element size, so every row of the
             -- tile list has to have the exact same height
-            element.minHeight = thumbnailSize + thumbnailPadding * 2
+            element.minHeight = getTileListRowHeight()
 
         else
             element._thumbnailCanvas = nil
@@ -2129,7 +2144,10 @@ local function materialDataToElement(list, data, element)
         end
 
         if tileList and element._thumbnailCanvas then
-            local spacer = uiElements.new({width = thumbnailInset + 4, height = thumbnailSize})
+            local spacer = uiElements.new({
+                width = math.max(1, math.floor((thumbnailInset + 4) * getTileListScale())),
+                height = getTileThumbnailSize()
+            })
 
             spacer.interactive = 0
             element:addChild(spacer, 1)
@@ -2156,11 +2174,11 @@ local function materialDataToElement(list, data, element)
 
                     local canvas = self._thumbnailCanvas
                     local height = self.height or 0
+                    local size = getTileThumbnailSize()
 
                     -- Rows that are not laid out yet must not be drawn: a negative or zero scale
                     -- paints garbage over the list while it scrolls
-                    if canvas and height > thumbnailSize then
-                        local size = thumbnailSize
+                    if canvas and height > size then
                         local x = self.screenX + (self._thumbnailBasePadding or 4)
                         local y = self.screenY + math.floor((height - size) * 0.5)
 
@@ -4541,7 +4559,7 @@ buildPlainMaterialItems = function(materials, createItem, currentTool, currentLa
     -- every other list keeps the stock row height.
     if toolWindow.materialList then
         toolWindow.materialList.style.elementSize = (tiles.tileLayers[currentLayer] or currentLayer == "sceneryObj")
-            and (thumbnailSize + thumbnailPadding * 2)
+            and getTileListRowHeight()
             or false
     end
 
@@ -5852,6 +5870,68 @@ function toolWindow.getWindow()
         }
     }
 
+    local function roomMaterialContextMenuAction(room, action)
+        if not room then
+            return
+        end
+
+        if action == "edit" then
+            roomEditor.editExistingRoom(nil, room)
+
+        elseif action == "delete" then
+            local bypassPrompt = keyboardHelper.modifierHeld(configs.ui.hotkeys.bypassDangerousActionWarningModifier)
+
+            if bypassPrompt then
+                mapItemUtils.deleteItem(loadedState.map, room)
+
+            else
+                sceneHandler.sendEvent("editorRoomDelete", loadedState.map, room)
+            end
+        end
+    end
+
+    local function roomMaterialContextMenuClickHandler(roomName)
+        return function(element, action)
+            roomMaterialContextMenuAction(loadedState.getRoomByName(roomName), action)
+            element:removeSelf()
+        end
+    end
+
+    local function roomMaterialContextMenu(listItem)
+        local roomName = listItem.data
+
+        if type(roomName) ~= "string" then
+            return
+        end
+
+        local language = languageRegistry.getLanguage()
+
+        return uiElements.list({
+            uiElements.listItem({
+                text = tostring(language.ui.room_list.action.edit),
+                data = "edit"
+            }),
+            uiElements.listItem({
+                text = tostring(language.ui.room_list.action.delete),
+                data = "delete"
+            })
+        }, roomMaterialContextMenuClickHandler(roomName))
+    end
+
+    local roomMaterialContextMenuOptions = {
+        mode = "focused",
+        shouldShowMenu = function(listItem, x, y, button)
+            if button ~= configs.editor.contextMenuButton or toolHandler.currentToolName ~= "room" then
+                return false
+            end
+
+            local data = listItem.itemData
+
+            return data ~= nil and data.currentToolName == "room" and type(data.data) == "string"
+                and not data.isHeader and not data.isButton and not data.isGap
+        end
+    }
+
     local materialListOptions = {
         searchBarLocation = configs.ui.lists.searchBarLocation,
         searchBarCallback = materialSearchFieldChanged,
@@ -5859,6 +5939,8 @@ function toolWindow.getWindow()
         initialItem = toolHandler.getMaterial(),
         minimumWidth = 220,
         listItemDoubleClicked = materialFavoriteDoubleClickedCallback,
+        listItemContextMenu = roomMaterialContextMenu,
+        listItemContextMenuOptions = roomMaterialContextMenuOptions,
         dataToElement = materialDataToElement,
         sortingFunction = materialSortFunction,
         filterItems = filterMaterialItems,

@@ -82,6 +82,18 @@ local function tryRoomSwap(x, y, button, istouch, presses)
             local currentItem = state.getSelectedItem()
 
             if itemClicked and not sameItem(itemClicked, currentItem) then
+                if currentTool.hitsSelectableItemAt and currentTool.hitsSelectableItemAt(x, y) then
+                    return false
+                end
+
+                if not addModifierHeld and utils.typeof(itemClicked) == "room"
+                    and currentTool.hitsSelectableItemInRoomAt
+                    and currentTool.hitsSelectableItemInRoomAt(itemClicked, x, y) then
+                    state.selectItem(itemClicked)
+
+                    return false
+                end
+
                 state.selectItem(itemClicked, addModifierHeld)
 
                 return true
