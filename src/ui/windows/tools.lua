@@ -245,16 +245,18 @@ local materialSourceIconsEnabled = true
 local thumbnailSize
 local thumbnailPadding
 
-local function getTileListScale()
+local tileListUi = {}
+
+function tileListUi.getScale()
     return configs.ui.theme.uiScale or 1
 end
 
-local function getTileListRowHeight()
-    return math.max(1, math.floor((thumbnailSize + thumbnailPadding * 2) * getTileListScale()))
+function tileListUi.getRowHeight()
+    return math.max(1, math.floor((thumbnailSize + thumbnailPadding * 2) * tileListUi.getScale()))
 end
 
-local function getTileThumbnailSize()
-    return math.max(1, math.floor(thumbnailSize * getTileListScale()))
+function tileListUi.getThumbnailSize()
+    return math.max(1, math.floor(thumbnailSize * tileListUi.getScale()))
 end
 
 -- Hierarchy is conveyed by indentation only; entries have no bullet prefix.
@@ -698,8 +700,8 @@ local function getPathTreeItems(materials, currentTool, currentLayer, favoritesL
         item.currentLayer = currentLayer
 
         local rowHeight = (tiles.tileLayers[currentLayer] or currentLayer == "sceneryObj")
-            and getTileListRowHeight()
-            or math.floor(22 * getTileListScale())
+            and tileListUi.getRowHeight()
+            or math.floor(22 * tileListUi.getScale())
 
         item.height = item.height or rowHeight
         item.contentHeight = item.height
@@ -1999,9 +2001,9 @@ local function materialDataToElement(list, data, element)
             or toolHandler.getLayer() == "sceneryObj"
 
             if tileList then
-                element.minHeight = getTileListRowHeight()
-                element.style.padding = math.max(1, math.floor(thumbnailPadding * getTileListScale()))
-                element.style.spacing = math.max(1, math.floor(6 * getTileListScale()))
+                element.minHeight = tileListUi.getRowHeight()
+                element.style.padding = math.max(1, math.floor(thumbnailPadding * tileListUi.getScale()))
+                element.style.spacing = math.max(1, math.floor(6 * tileListUi.getScale()))
 
             else
                 element.minHeight = -1
@@ -2178,12 +2180,12 @@ local function materialDataToElement(list, data, element)
                 element._thumbnailCanvas = getFallbackThumbnailCanvas()
             end
 
-            element.style.padding = math.max(1, math.floor(thumbnailPadding * getTileListScale()))
-            element.style.spacing = math.max(1, math.floor(6 * getTileListScale()))
+            element.style.padding = math.max(1, math.floor(thumbnailPadding * tileListUi.getScale()))
+            element.style.spacing = math.max(1, math.floor(6 * tileListUi.getScale()))
 
             -- Fixed height: the magic list scrolls by a fixed element size, so every row of the
             -- tile list has to have the exact same height
-            element.minHeight = getTileListRowHeight()
+            element.minHeight = tileListUi.getRowHeight()
 
         else
             element._thumbnailCanvas = nil
@@ -2235,8 +2237,8 @@ local function materialDataToElement(list, data, element)
 
         if tileList and element._thumbnailCanvas then
             local spacer = uiElements.new({
-                width = math.max(1, math.floor((thumbnailInset + 4) * getTileListScale())),
-                height = getTileThumbnailSize()
+                width = math.max(1, math.floor((thumbnailInset + 4) * tileListUi.getScale())),
+                height = tileListUi.getThumbnailSize()
             })
 
             spacer.interactive = 0
@@ -2264,7 +2266,7 @@ local function materialDataToElement(list, data, element)
 
                     local canvas = self._thumbnailCanvas
                     local height = self.height or 0
-                    local size = getTileThumbnailSize()
+                    local size = tileListUi.getThumbnailSize()
 
                     -- Rows that are not laid out yet must not be drawn: a negative or zero scale
                     -- paints garbage over the list while it scrolls
@@ -4649,7 +4651,7 @@ buildPlainMaterialItems = function(materials, createItem, currentTool, currentLa
     -- every other list keeps the stock row height.
     if toolWindow.materialList then
         toolWindow.materialList.style.elementSize = (tiles.tileLayers[currentLayer] or currentLayer == "sceneryObj")
-            and getTileListRowHeight()
+            and tileListUi.getRowHeight()
             or false
     end
 
