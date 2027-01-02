@@ -3197,9 +3197,15 @@ function stylegroundWindow.isOpen()
     return currentWindow ~= nil and currentWindow.parent ~= nil
 end
 
--- Focuses the search field of the active styleground tab. Returns false when the window is not
--- open so Ctrl+F can still focus the right sidebar's material search in that case.
 function stylegroundWindow.focusSearch()
+    local focused = ui.focusing
+    while focused and focused ~= currentWindow do
+        focused = focused._parentProxy or focused.parent
+    end
+    if not focused then
+        return false
+    end
+
     local interactionData = currentInteractionData
     local list = interactionData
         and (interactionData.stylegroundListElement or interactionData.stylegroundListElementFg)

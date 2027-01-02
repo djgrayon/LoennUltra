@@ -316,7 +316,7 @@ settings.ui.hotkeys.attribute.focusMaterialSearch=Focus Toolbar Search
 settings.ui.searching.description.searchExitKey=Exit the toolbar search field and keep the current search text.
 settings.ui.searching.description.searchExitAndClearKey=Clear and exit the toolbar search field.
 settings.ui.searching.description.searchSelectKey=Select the current material and exit the toolbar search field.
-settings.ui.hotkeys.description.focusMaterialSearch=Focus the right sidebar search field to filter materials available in the current tool, such as entities, triggers or tiles. When the Stylegrounds window is open, focuses its background search instead.
+settings.ui.hotkeys.description.focusMaterialSearch=Focus the right sidebar search field to filter materials available in the current tool, such as entities, triggers or tiles. When the Stylegrounds window has focus, focuses its search field instead.
 
 # Dependency Window
 ui.dependency_window.window_title=Dependencies
